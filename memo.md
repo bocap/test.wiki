@@ -1,10 +1,10 @@
 # [PostgreSQL]
 
 ## 1. recovery.conf example
-`   primary_conninfo = 'host=localhost port=9310' 
+    primary_conninfo = 'host=localhost port=9310' 
     restore_command = ':' 
     standby_mode = on 
-    recovery_target_timeline = 'latest' `
+    recovery_target_timeline = 'latest'
 
 # [pgpool-ii] 
 
