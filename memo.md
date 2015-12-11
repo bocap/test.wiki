@@ -14,13 +14,13 @@
 
 
 ## 2. 検証
-・whitelist資料に追加 
-・容量が超えた場合 
-・oidファイルがbufferかどうか。 
-・拡張プロトコールの確認。？？ 
-・pool_cacheの仕様。 
-・memqcache_oiddir共有メモリの時必要？ 
-・性能 
-・IMMU関数の確認。 
-・再起動 
+    ・whitelist資料に追加 
+    ・容量が超えた場合 
+    ・oidファイルがbufferかどうか。 
+    ・拡張プロトコールの確認。？？ 
+    ・pool_cacheの仕様。 
+    ・memqcache_oiddir共有メモリの時必要？ 
+    ・性能 
+    ・IMMU関数の確認。 
+    ・再起動 
 [watch dog] 
