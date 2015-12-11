@@ -12,6 +12,9 @@
 
 `sudo ./configure --with-memcached=/usr/include/ CFLAGS='-g -O0 -ggdb -lmemcached -lpthread' --with-pgsql=/usr/local/pgsql/pg9310/`
 
+### memcached start
+`memcached -u memcached -d -m 60 -l 127.0.0.1`
+
 
 ## 2. 検証
     ・whitelist資料に追加 
