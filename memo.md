@@ -26,4 +26,21 @@
     ・性能 
     ・IMMU関数の確認。 
     ・再起動 
+
+
+	drop table if exists t;
+	create table t(id integer); 
+	select * from t; 
+	insert into t values(1);
+	select * from t;
+
+
+
+	drop table if exists t1;
+	create table t1 (id integer); 
+	insert into public.t1 values(1);
+	select * from public.t1;
+	insert into public.t1 values(2);
+	select * from public.t1;
+
 [watch dog] 
