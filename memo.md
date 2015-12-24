@@ -21,6 +21,7 @@
     ・容量が超えた場合 
     ・oidファイルがbufferかどうか。 
     ・拡張プロトコールの確認。？？ 
+      cache ID = md5(database + query + hex(paramter) + user)
     ・pool_cacheの仕様。 
     ・memqcache_oiddir共有メモリの時必要？ 
     ・性能 
