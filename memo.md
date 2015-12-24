@@ -18,14 +18,18 @@
 
 ## 2. 検証
     ・whitelist資料に追加 
-    ・容量が超えた場合 
+    ・容量が超えた場合
     ・oidファイルがbufferかどうか。 
     ・拡張プロトコールの確認。？？ 
       cache ID = md5(database + query + hex(paramter) + user)
     ・pool_cacheの仕様。 
     ・memqcache_oiddir共有メモリの時必要？ 
+      共有メモリの場合、oidファイルに8バイトのcacheIDを記載する。
+      memchachedの場合、oidファイルに32バイトのhash key IDを記載する。
     ・性能 
     ・IMMU関数の確認。 
+      "SELECT count(*) FROM pg_catalog.pg_proc AS p WHERE p.proname = '%s' AND p.provolatile = 'i'"
+      で、確認して、i(immutable)場合は、キャッシュしない。
     ・再起動 
 
 
