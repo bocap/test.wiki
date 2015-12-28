@@ -49,3 +49,7 @@
 	select * from public.t1;
 
 [watch dog] 
+
+# [misc]
+[teraterm start command]
+`"C:\Program Files\teraterm\ttermpro.exe" ssh2://postgres:postgres@ipaddress  /auth=password`
