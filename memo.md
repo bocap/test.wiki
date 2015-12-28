@@ -51,5 +51,5 @@
 [watch dog] 
 
 # [misc]
-[teraterm start command]
+## [teraterm start command]
 `"C:\Program Files\teraterm\ttermpro.exe" ssh2://postgres:postgres@ipaddress  /auth=password`
