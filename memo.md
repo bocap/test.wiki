@@ -53,3 +53,6 @@
 # [misc]
 ## [teraterm start command]
 `"C:\Program Files\teraterm\ttermpro.exe" ssh2://postgres:postgres@ipaddress  /auth=password`
+
+## PostgreSQL option
+export PGOPTIONS='-c geqo=off' 
