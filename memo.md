@@ -56,3 +56,6 @@
 
 ## PostgreSQL option
 export PGOPTIONS='-c geqo=off' 
+
+## event log folder
+%windir%\system32\winevt\Logs 
