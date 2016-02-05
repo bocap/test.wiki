@@ -60,4 +60,7 @@ export PGOPTIONS='-c geqo=off'
 ## event log folder
 %windir%\system32\winevt\Logs 
 
-https://drive.google.com/folderview?id=0B1YcMoTUDIk4LTZBTWRoWllYX0k&usp=sharing
+## To enable unixODBC tracing, add this section to odbcinst.ini. Include the [ODBC] section heading.
+[ODBC]
+Trace = yes
+TraceFile = trace_file_path
