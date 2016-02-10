@@ -60,7 +60,11 @@ export PGOPTIONS='-c geqo=off'
 ## event log folder
 %windir%\system32\winevt\Logs 
 
-## To enable unixODBC tracing, add this section to odbcinst.ini. Include the [ODBC] section heading.
+## enable unixODBC tracing
+To enable unixODBC tracing, add this section to odbcinst.ini. Include the [ODBC] section heading.
 [ODBC]
 Trace = yes
 TraceFile = trace_file_path
+
+## alias
+alias grep='grep --color=auto'
