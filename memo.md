@@ -68,3 +68,4 @@ TraceFile = trace_file_path
 
 ## alias
 alias grep='grep --color=auto'
+alias vi='vim'
