@@ -69,3 +69,9 @@ TraceFile = trace_file_path
 ## alias
 alias grep='grep --color=auto'
 alias vi='vim'
+
+## rpm
+### extract
+rpm2cpio myrpmfile.rpm | cpio -idmv
+### list
+rpm -qlpi myrpmfile.rpm
