@@ -75,3 +75,19 @@ alias vi='vim'
 rpm2cpio myrpmfile.rpm | cpio -idmv
 ### list
 rpm -qlpi myrpmfile.rpm
+
+### temp file
+
+★ 関数化しないと、tempfile一個
+
+[bocap@test]$ psql -c "select random from testtbl order by random" > /dev/null
+LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp28286.0", size 2850816
+LOG:  duration: 389.054 ms  statement: select random from testtbl order by random
+
+★ 関数化すると、tempfile2個
+
+[bocap@test]$ psql -c "select test_cursor();" > /dev/null
+LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp28306.0", size 3244032
+CONTEXT:  PL/pgSQL function test_cursor() line 3 at RETURN QUERY
+LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp28306.1", size 2828062
+LOG:  duration: 421.426 ms  statement: select test_cursor();
