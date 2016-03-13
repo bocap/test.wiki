@@ -91,3 +91,16 @@ rpm -qlpi myrpmfile.rpm
 	CONTEXT:  PL/pgSQL function test_cursor() line 3 at RETURN QUERY
 	LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp28306.1", size 2828062
 	LOG:  duration: 421.426 ms  statement: select test_cursor();
+
+★ 関数
+
+	CREATE OR REPLACE FUNCTION public.test_cursor()
+	 RETURNS TABLE(name text)
+	 LANGUAGE plpgsql
+	AS $function$
+	begin
+	return query execute '
+	select random from testtbl order by random
+	';
+	end;
+	$function$
