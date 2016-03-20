@@ -104,3 +104,7 @@ rpm -qlpi myrpmfile.rpm
 	';
 	end;
 	$function$
+
+### awk: remove fields in file
+
+	awk '{$1=""; $2=""; $19=""; sub(" ", " "); print}' vmstat.log
