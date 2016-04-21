@@ -108,3 +108,7 @@ rpm -qlpi myrpmfile.rpm
 ### awk: remove fields in file
 
 	awk '{$1=""; $2=""; $19=""; sub(" ", " "); print}' vmstat.log
+
+### tde slideshare
+
+http://www.slideshare.net/InsightTechnology/dbts-tokyo-2015-a26-postgresql-nec
