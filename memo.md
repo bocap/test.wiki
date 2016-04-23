@@ -126,3 +126,12 @@ make installcheck
 
 2015-01-21	Heikki Linnakangas	Fix bug in determining the datatypes when binding.	commit | commitdiff | tree | snapshot
 http://git.postgresql.org/gitweb/?p=psqlodbc.git;a=commitdiff;h=085e9324eb5a592f3b73f594311819cbf8dc5f2d
+
+        /* Prepare a statement */
+//      rc = SQLPrepare(hstmt, (SQLCHAR *) "SELECT id, t FROM testtab1 WHERE id = ?", SQL_NTS);
+//      CHECK_STMT_RESULT(rc, "SQLPrepare failed", hstmt);
+
+        rc = SQLExecDirect(hstmt, (SQLCHAR *) "create table testtbl(id bytea)", SQL_NTS);
+
+        rc = SQLPrepare(hstmt, (SQLCHAR *) "insert into testtbl values (?)", SQL_NTS);
+        CHECK_STMT_RESULT(rc, "SQLPrepare insert failed", hstmt);
