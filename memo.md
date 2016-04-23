@@ -112,3 +112,17 @@ rpm -qlpi myrpmfile.rpm
 ### tde slideshare
 
 http://www.slideshare.net/InsightTechnology/dbts-tokyo-2015-a26-postgresql-nec
+
+### psqlodbc test
+
+cp ../psqlodbc-09.05.0210/config* ./ -Rf
+cp ../psqlodbc-09.05.0210/Makefile.* ./
+rm test/ -rf
+cp ../psqlodbc-Send/test ./ -Rf
+./configure
+make
+cd test
+make installcheck
+
+2015-01-21	Heikki Linnakangas	Fix bug in determining the datatypes when binding.	commit | commitdiff | tree | snapshot
+http://git.postgresql.org/gitweb/?p=psqlodbc.git;a=commitdiff;h=085e9324eb5a592f3b73f594311819cbf8dc5f2d
