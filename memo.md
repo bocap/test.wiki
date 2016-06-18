@@ -135,4 +135,5 @@ http://git.postgresql.org/gitweb/?p=psqlodbc.git;a=commitdiff;h=085e9324eb5a592f
         CHECK_STMT_RESULT(rc, "SQLPrepare insert failed", hstmt);
 
 
+gtk wkWiget
 https://www.rpmfind.net/linux/rpm2html/search.php?query=wxGTK
