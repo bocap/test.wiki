@@ -21,7 +21,8 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 	[postgres@localhost postgresql-9.6.2]$ sudo mkdir -p  /usr/local/pgsql/pg9602
 	[sudo] password for postgres:
 	[postgres@localhost postgresql-9.6.2]$ sudo chown postgres:postgres /usr/local/pgsql/pg9602
-	[postgres@localhost postgresql-9.6.2]$ ./configure --prefix=/usr/local/pgsql/pg9602 --enable-debug > /dev/null
+	[postgres@localhost postgresql-9.6.2]$ ./configure --prefix=/usr/local/pgsql/pg9602 --enable-debug \
+        > /dev/null
 	configure: WARNING:
 	*** Without Bison you will not be able to build PostgreSQL from Git nor
 	*** change any of the parser definition files.  You can obtain Bison from
@@ -63,7 +64,8 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 3. Tạo database cluster  
    Cài đặt xong PostgreSQL bạn có thể tạo database cluster (nơi chứa dữ liệu cho PostgreSQL) bằng lệnh initdb.
    ```
-   	[postgres@localhost postgresql-9.6.2]$ /usr/local/pgsql/pg9602/bin/initdb -D /usr/local/pgsql/pg9602/data --no-locale -E utf8
+    [postgres@localhost postgresql-9.6.2]$ /usr/local/pgsql/pg9602/bin/initdb -D /usr/local/pgsql/pg9602/data \
+    --no-locale -E utf8
 	The files belonging to this database system will be owned by user "postgres".
 	This user must also own the server process.
 
