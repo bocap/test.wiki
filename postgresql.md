@@ -1,0 +1,59 @@
+**Xin chào. Bài này mình xin giới thiệu về cài đặt PostgreSQL trên môi trường Linux(mình dùng quen RHEL nên các bài viết của mình dựa trên CentOS là chủ yếu) và Windows.**
+
+# Cài đặt PostgreSQL trên môi trường Linux
+
+Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. Build từ source hoặc cài đặt qua packages(rpm) có sẵn từ community. Binary từ 2 cách cài đặt này có một vài điểm nhỏ khác nhau trong file setting sau khi tạo data cluster. Ví dụ như **logging_collector**(xuất log qua file) mặc định on trên rpm và off khi build. Cài đặt qua source thì dễ tùy chỉnh các options bằng cách configure->build lại.
+
+## Cài đặt qua source
+
+1.  Download source
+    Tất cả các phiên bản của PostgreSQL có thể download từ [trang chủ][1]. Chọn version bạn muốn dùng cho hệ thống của bạn. Khuyến cáo bạn nên chọn rivision mới nhất vì các chỉnh sửa giữa các revision hầu hết chỉ là bug fix.
+
+
+2.  Cài đặt Sau khi giải nén bạn chạy lệnh ./configure với các options tùy thích. Bạn có thể xem ý nghĩa các options qua lệnh ./configure --help. Tiếp đó bạn dùng lệnh make và make install để cài đặt. Chú ý user chạy lệnh make install phải có quyền write thư mục bạn muốn cài đặt (option --prefix). 
+	```
+	[postgres@localhost src]$ ls postgresql-9.6.2.tar.gz
+	postgresql-9.6.2.tar.gz
+	[postgres@localhost src]$ tar xfz postgresql-9.6.2.tar.gz
+	[postgres@localhost src]$ cd postgresql-9.6.2/
+	[postgres@localhost postgresql-9.6.2]$ sudo mkdir -p  /usr/local/pgsql/pg9602
+	[sudo] password for postgres:
+	[postgres@localhost postgresql-9.6.2]$ sudo chown postgres:postgres /usr/local/pgsql/pg9602
+	[postgres@localhost postgresql-9.6.2]$ ./configure --prefix=/usr/local/pgsql/pg9602 --enable-debug > /dev/null
+	configure: WARNING:
+	*** Without Bison you will not be able to build PostgreSQL from Git nor
+	*** change any of the parser definition files.  You can obtain Bison from
+	*** a GNU mirror site.  (If you are using the official distribution of
+	*** PostgreSQL then you do not need to worry about this, because the Bison
+	*** output is pre-generated.)
+	configure: WARNING:
+	*** Without Flex you will not be able to build PostgreSQL from Git nor
+	*** change any of the scanner definition files.  You can obtain Flex from
+	*** a GNU mirror site.  (If you are using the official distribution of
+	*** PostgreSQL then you do not need to worry about this because the Flex
+	*** output is pre-generated.)
+	[postgres@localhost postgresql-9.6.2]$ make -j 4 > /dev/null
+	[postgres@localhost postgresql-9.6.2]$ make install > /dev/null
+	[postgres@localhost postgresql-9.6.2]$ ll /usr/local/pgsql/pg9602/
+	total 16
+	drwxrwxr-x. 2 postgres postgres 4096 Apr 12 23:05 bin
+	drwxrwxr-x. 6 postgres postgres 4096 Apr 12 23:05 include
+	drwxrwxr-x. 4 postgres postgres 4096 Apr 12 23:05 lib
+	drwxrwxr-x. 6 postgres postgres 4096 Apr 12 23:05 share
+	[postgres@localhost postgresql-9.6.2]$
+	```  
+    **Lưu ý:** 
+  * PostgreSQL không cho phép khởi động bằng user root, bạn nên cài đặt bằng user thường.
+  * Nếu môi trường thiếu packages readline-devel và zlib-devel, lúc chạy ./configure sẽ có lỗi. Bạn nên cài 2 packages và configure lại.
+  * Manual của PostgreSQL viết là sử dụng gmake thay vì make, nhưng môi trường Linux gmake được link tới make.
+  
+	 ```
+     $ ll /usr/bin/gmake  
+	 lrwxrwxrwx. 1 root root 4 Nov 20 09:41 /usr/bin/gmake -> make
+      ```
+
+ [1]: https://www.postgresql.org/ftp/source/
+ 
+ 
+ 
+ 
