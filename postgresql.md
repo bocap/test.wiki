@@ -12,6 +12,7 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 
 2.  Cài đặt  
     Sau khi giải nén bạn chạy lệnh _./configure_ với các options tùy thích. Bạn có thể xem ý nghĩa các options qua lệnh ./configure --help. Tiếp đó bạn dùng lệnh make và make install để cài đặt. Chú ý user chạy lệnh make install phải có quyền write thư mục bạn muốn cài đặt (option --prefix). 
+
 	```
 	[postgres@localhost src]$ ls postgresql-9.6.2.tar.gz
 	postgresql-9.6.2.tar.gz
@@ -43,6 +44,13 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 	drwxrwxr-x. 6 postgres postgres 4096 Apr 12 23:05 share
 	[postgres@localhost postgresql-9.6.2]$
 	```  
+    **Tùy chỉnh cho configure ở bên trên:** 
+ 
+    | Tùy chọn | ý nghĩa |  
+    |:---|:---|  
+    | --prefix | đường dẫn thư mục cài đặt | 
+    | --enable-debug | cho phép debug | 
+
     **Lưu ý:** 
   * PostgreSQL không cho phép khởi động bằng user root, bạn nên cài đặt bằng user thường.
   * Nếu môi trường thiếu packages **readline-devel** và **zlib-devel**, lúc chạy _./configure_ sẽ có lỗi. Bạn nên cài 2 packages và configure lại.
