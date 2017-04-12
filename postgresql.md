@@ -6,11 +6,12 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 
 ## Cài đặt qua source
 
-1.  Download source
+1.  Download source  
     Tất cả các phiên bản của PostgreSQL có thể download từ [trang chủ][1]. Chọn version bạn muốn dùng cho hệ thống của bạn. Khuyến cáo bạn nên chọn rivision mới nhất vì các chỉnh sửa giữa các revision hầu hết chỉ là bug fix.
 
 
-2.  Cài đặt Sau khi giải nén bạn chạy lệnh _./configure_ với các options tùy thích. Bạn có thể xem ý nghĩa các options qua lệnh ./configure --help. Tiếp đó bạn dùng lệnh make và make install để cài đặt. Chú ý user chạy lệnh make install phải có quyền write thư mục bạn muốn cài đặt (option --prefix). 
+2.  Cài đặt  
+    Sau khi giải nén bạn chạy lệnh _./configure_ với các options tùy thích. Bạn có thể xem ý nghĩa các options qua lệnh ./configure --help. Tiếp đó bạn dùng lệnh make và make install để cài đặt. Chú ý user chạy lệnh make install phải có quyền write thư mục bạn muốn cài đặt (option --prefix). 
 	```
 	[postgres@localhost src]$ ls postgresql-9.6.2.tar.gz
 	postgresql-9.6.2.tar.gz
@@ -54,6 +55,9 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 
  [1]: https://www.postgresql.org/ftp/source/
  
+## Cài đặt qua packages(rpm)
+1. Download rpm   
+2. Cài đặt rpm  
  
  
  
