@@ -44,7 +44,7 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 	drwxrwxr-x. 6 postgres postgres 4096 Apr 12 23:05 share
 	[postgres@localhost postgresql-9.6.2]$
 	```  
-    **Tùy chỉnh cho configure ở bên trên:** 
+    **Tùy chỉnh configure đã sử dụng:** 
  
     | Tùy chọn | ý nghĩa |  
     |:---|:---|  
@@ -60,6 +60,69 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
      $ ll /usr/bin/gmake  
 	 lrwxrwxrwx. 1 root root 4 Nov 20 09:41 /usr/bin/gmake -> make
 	```
+3. Tạo database cluster  
+   Cài đặt xong PostgreSQL bạn có thể tạo database cluster (nơi chứa dữ liệu cho PostgreSQL) bằng lệnh initdb.
+   ```
+   	[postgres@localhost postgresql-9.6.2]$ /usr/local/pgsql/pg9602/bin/initdb -D /usr/local/pgsql/pg9602/data --no-locale -E utf8
+	The files belonging to this database system will be owned by user "postgres".
+	This user must also own the server process.
+
+	The database cluster will be initialized with locale "C".
+	The default text search configuration will be set to "english".
+
+	Data page checksums are disabled.
+
+	creating directory /usr/local/pgsql/pg9602/data ... ok
+	creating subdirectories ... ok
+	selecting default max_connections ... 100
+	selecting default shared_buffers ... 128MB
+	selecting dynamic shared memory implementation ... posix
+	creating configuration files ... ok
+	running bootstrap script ... ok
+	performing post-bootstrap initialization ... ok
+	syncing data to disk ... ok
+
+	WARNING: enabling "trust" authentication for local connections
+	You can change this by editing pg_hba.conf or using the option -A, or
+	--auth-local and --auth-host, the next time you run initdb.
+
+	Success. You can now start the database server using:
+
+		/usr/local/pgsql/pg9602/bin/pg_ctl -D /usr/local/pgsql/pg9602/data -l logfile start
+
+	[postgres@localhost postgresql-9.6.2]$ ll /usr/local/pgsql/pg9602/data
+	total 48
+	drwx------. 5 postgres postgres    38 Apr 12 23:43 base
+	drwx------. 2 postgres postgres  4096 Apr 12 23:43 global
+	drwx------. 2 postgres postgres    17 Apr 12 23:43 pg_clog
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_commit_ts
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_dynshmem
+	-rw-------. 1 postgres postgres  4468 Apr 12 23:43 pg_hba.conf
+	-rw-------. 1 postgres postgres  1636 Apr 12 23:43 pg_ident.conf
+	drwx------. 4 postgres postgres    37 Apr 12 23:43 pg_logical
+	drwx------. 4 postgres postgres    34 Apr 12 23:43 pg_multixact
+	drwx------. 2 postgres postgres    17 Apr 12 23:43 pg_notify
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_replslot
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_serial
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_snapshots
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_stat
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_stat_tmp
+	drwx------. 2 postgres postgres    17 Apr 12 23:43 pg_subtrans
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_tblspc
+	drwx------. 2 postgres postgres     6 Apr 12 23:43 pg_twophase
+	-rw-------. 1 postgres postgres     4 Apr 12 23:43 PG_VERSION
+	drwx------. 3 postgres postgres    58 Apr 12 23:43 pg_xlog
+	-rw-------. 1 postgres postgres    88 Apr 12 23:43 postgresql.auto.conf
+	-rw-------. 1 postgres postgres 22204 Apr 12 23:43 postgresql.conf
+	[postgres@localhost postgresql-9.6.2]$
+   ```
+    **Tùy chỉnh initdb đã sử dụng:** 
+ 
+    | Tùy chọn | ý nghĩa |  
+    |:---|:---|  
+    | -D | đường dẫn thư mục database cluster | 
+    | --no-locale | sử dụng locale C cho database cluster |
+    | -E utf8 | sử dụng server encoding thông dụng utf8 | 
 
  [1]: https://www.postgresql.org/ftp/source/
  
