@@ -2,7 +2,7 @@
 
 # Cài đặt PostgreSQL trên môi trường Linux
 
-Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. Build từ source hoặc cài đặt qua packages(rpm) có sẵn từ community. Binary từ 2 cách cài đặt này có một vài điểm nhỏ khác nhau trong file setting sau khi tạo data cluster. Ví dụ như **logging_collector**(xuất log qua file) mặc định on trên rpm và off khi build. Cài đặt qua source thì dễ tùy chỉnh các options bằng cách configure->build lại.
+Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. Build từ source hoặc cài đặt qua packages(rpm) có sẵn từ community. Binary từ 2 cách cài đặt này có một vài điểm nhỏ khác nhau trong file setting sau khi tạo data cluster. Ví dụ như _logging_collector_(xuất log qua file) mặc định on trên rpm và off khi build. Cài đặt qua source thì dễ tùy chỉnh các options bằng cách _configure -> build_ lại.
 
 ## Cài đặt qua source
 
@@ -10,7 +10,7 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
     Tất cả các phiên bản của PostgreSQL có thể download từ [trang chủ][1]. Chọn version bạn muốn dùng cho hệ thống của bạn. Khuyến cáo bạn nên chọn rivision mới nhất vì các chỉnh sửa giữa các revision hầu hết chỉ là bug fix.
 
 
-2.  Cài đặt Sau khi giải nén bạn chạy lệnh ./configure với các options tùy thích. Bạn có thể xem ý nghĩa các options qua lệnh ./configure --help. Tiếp đó bạn dùng lệnh make và make install để cài đặt. Chú ý user chạy lệnh make install phải có quyền write thư mục bạn muốn cài đặt (option --prefix). 
+2.  Cài đặt Sau khi giải nén bạn chạy lệnh _./configure_ với các options tùy thích. Bạn có thể xem ý nghĩa các options qua lệnh ./configure --help. Tiếp đó bạn dùng lệnh make và make install để cài đặt. Chú ý user chạy lệnh make install phải có quyền write thư mục bạn muốn cài đặt (option --prefix). 
 	```
 	[postgres@localhost src]$ ls postgresql-9.6.2.tar.gz
 	postgresql-9.6.2.tar.gz
@@ -44,13 +44,13 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 	```  
     **Lưu ý:** 
   * PostgreSQL không cho phép khởi động bằng user root, bạn nên cài đặt bằng user thường.
-  * Nếu môi trường thiếu packages readline-devel và zlib-devel, lúc chạy ./configure sẽ có lỗi. Bạn nên cài 2 packages và configure lại.
+  * Nếu môi trường thiếu packages **readline-devel** và **zlib-devel**, lúc chạy _./configure_ sẽ có lỗi. Bạn nên cài 2 packages và configure lại.
   * Manual của PostgreSQL viết là sử dụng gmake thay vì make, nhưng môi trường Linux gmake được link tới make.
   
 	 ```
      $ ll /usr/bin/gmake  
 	 lrwxrwxrwx. 1 root root 4 Nov 20 09:41 /usr/bin/gmake -> make
-      ```
+	```
 
  [1]: https://www.postgresql.org/ftp/source/
  
