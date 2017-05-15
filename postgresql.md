@@ -129,7 +129,17 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
  [1]: https://www.postgresql.org/ftp/source/
  
 ## Cài đặt qua packages(rpm)
-1. Download rpm   
+1. Download rpm  
+
+# ls postgresql96*
+postgresql96-9.6.3-1PGDG.rhel7.x86_64.rpm          postgresql96-libs-9.6.3-1PGDG.rhel7.x86_64.rpm
+postgresql96-contrib-9.6.3-1PGDG.rhel7.x86_64.rpm  postgresql96-server-9.6.3-1PGDG.rhel7.x86_64.rpm
+# LANG=C rpm -ivh postgresql96*
+warning: postgresql96-9.6.3-1PGDG.rhel7.x86_64.rpm: Header V4 DSA/SHA1 Signature, key ID 442df0f8: NOKEY
+error: Failed dependencies:
+        libsystemd.so.0()(64bit) is needed by postgresql96-server-9.6.3-1PGDG.rhel7.x86_64
+        libsystemd.so.0(LIBSYSTEMD_209)(64bit) is needed by postgresql96-server-9.6.3-1PGDG.rhel7.x86_64
+ 
 2. Cài đặt rpm  
  
  
