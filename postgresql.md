@@ -129,7 +129,7 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
  [1]: https://www.postgresql.org/ftp/source/
  
 ## Cài đặt qua packages(rpm)
-1. Download rpm   
+1. Cài đặt từ yum reporitory  
    Bạn có thể download reporitory RPMs tương ứng ở [đây](https://yum.postgresql.org/repopackages.php), sau khi cài đặt dùng lệnh yum để cài đặt packages cần thiết.
    Ở ví dụ bên dưới, mình đã install 4 packages thông dụng của PostgreSQL. Sau khi cài đặt bạn có thể tạo database cluster bằng lệnh initdb.
       
@@ -241,7 +241,7 @@ Cài đặt PostgreSQL trên môi trường linux thông thường có 2 cách. 
 		createlang  droplang    oid2name  pgbench            pg_ctl          pg_isready  pg_resetxlog    pg_standby  pg_upgrade      postgresql96-check-db-dir  psql                vacuumlo
 		[root@localhost src]#
    
-2. Cài đặt rpm  
+2. Cài đặt qua rpm  
    Nếu môi trường cài đặt của bạn không thể connect ra internet bên ngoài. Bạn có thể download packages trực tiếp từ máy có kết nối tới internet từ [đây](https://yum.postgresql.org/packages.php). Sau đó cài đặt packages bằng lệnh rpm.
    Chú ý nếu cài đặt packages qua rpm, do quan hệ phụ thuộc giữa các package bạn phải cài đặt trước một số packages cần thiết.
    
