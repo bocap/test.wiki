@@ -4,7 +4,7 @@ Tại sao PostgreSQL cần VACUUM ?
  Khác với các RDBMS khác (như MySQL), khi người dùng chạy lệnh DELETE hay UPDATE, PostgreSQL không xoá dữ liệu cũ đi luôn mà chỉ đánh dấu "đó là dữ liệu đã bị xoá".  
 Nên nếu liên tục INSERT/DELETE hoặc UPDATE dữ liệu mà không có cơ chế xoá dữ liệu dư thừa thì dung lượng ổ cứng tăng dẫn đến full.  
 
-2. Lỗi khi Wraparound Transaction ID  
+2. Lỗi (dữ liệu bị vô hiệu) khi Wraparound Transaction ID  
  PostgreSQL sử dụng 32 bit Transaction ID (XID) để quản lý transaction.
 Mỗi một record dữ liệu đều có thông tin về XID. Khi dữ liệu được tham chiếu PostgreSQL sử dụng thông tin XID này so sánh với XID hiện tại để đánh giá dữ liệu này có hữu hiệu không. Dữ liệu đang tham chiếu có XID lớn hơn XID hiện tại là dữ liệu không hữu hiệu.
 Khi sử dụng hết 32 bit XID (khoảng 4 tỷ transactions), để sử dụng tiếp XID sẽ được reset về ban đầu (0). Nếu không có cơ chế chỉnh lại XID trong data thì mỗi lần reset XID, dữ liệu hiện tại sẽ trống trơn (dữ liệu hiện tại luôn có XID lớn hơn XID đã reset (0)).
@@ -13,9 +13,19 @@ VACUUM có chức năng giải quyết những vấn đề như trên(1).
 
 > (1) transaction(Giao dịch cơ sở dữ liệu): Định nghĩa từ [wikipedia](https://vi.wikipedia.org/wiki/Giao_d%E1%BB%8Bch_c%C6%A1_s%E1%BB%9F_d%E1%BB%AF_li%E1%BB%87u): Giao dịch cơ sở dữ liệu (database transaction) là đơn vị tương tác của một hệ quản lý cơ sở dữ liệu hoặc các hệ tương tự, mỗi giao dịch được xử lý một cách nhất quán và tin cậy mà không phụ thuộc vào các giao dịch khác. Một hệ cơ sở dữ liệu lý tưởng sẽ phải bảo đảm toàn bộ các tính chất ACID cho mỗi giao dịch. Trên thực tế, các tính chất này thường được nới lỏng để giúp việc thực thi đạt hiệu quả hơn.    
 
-## Lấy lại dữ liệu dư thừa 
+## VACUUM thực hiện những công việc gì
 
-## reset XID   
+* Lấy lại dữ liệu dư thừa để tái sử dụng  
+* Cập nhật thông tin thống kê (statistics)  
+* Giải quyết vấn đề dữ liệu bị vô hiệu khi Wraparound Transaction ID  
+
+## Lấy lại dữ liệu dư thừa   
+ Như trên, PostgreSQL chưa xoá dữ liệu cũ khi thực hiện thao tác DELETE/UPDATE. Khi VACUUM, những dữ liệu dư thừa đó sẽ được lấy lại và vị trí dư thừa sẽ được cập nhật lại trong bảng vị trí trống (FSM: Free Space Map). Khi dữ liệu mới được ghi PostgreSQL sẽ nhìn vị trí trống từ FSM trước, việc này giảm thiểu truy cập trực tiếp (sinh I/O disk) vào block dữ liệu.
+
+## Cập nhật lại thông tin thống kê
+ 
+
+
  
 
 
