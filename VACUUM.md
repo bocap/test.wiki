@@ -22,8 +22,22 @@ VACUUM có chức năng giải quyết những vấn đề như trên(1).
 ## Lấy lại dữ liệu dư thừa   
  Như trên, PostgreSQL chưa xoá dữ liệu cũ khi thực hiện thao tác DELETE/UPDATE. Khi VACUUM, những dữ liệu dư thừa đó sẽ được lấy lại và vị trí dư thừa sẽ được cập nhật lại trong bảng vị trí trống (Free Space Map(FSM)). Ngoài ra những block dữ liệu đã được VACUUM sẽ được đánh dấu là đã VACUUM trên bảng khả thị (Visibility Map(VM)), khi UPDATE/DELETE dữ bảng khả thị sẽ cập nhật lại trạng thái là cần VACUUM.   
 
-> Free Space Map(FSM): Mỗi bảng dữ liệu (hoặc index) tồn tại tương ứng một FSM. FSM chứa thông tin các vị trí trống trong file dữ liệu. Khi dữ liệu mới được ghi PostgreSQL sẽ nhìn vị trí trống từ FSM trước, việc này giảm thiểu truy cập trực tiếp (sinh I/O disk) vào file dữ liệu.   
-> Visibility Map(VM): Mỗi bảng dữ liệu tồn tại tương ứng một visibility map (VM). Một block dữ liệu tương ứng với 1 bit trên VM. VACUUM xem trước thông tin VM của bảng dữ liệu, và chỉ thực hiện trên những block cần được VACUUM.
+> Free Space Map(FSM): Mỗi bảng dữ liệu (hoặc index) tồn tại tương ứng một FSM. FSM chứa thông tin các vị trí trống trong file dữ liệu. Khi dữ liệu mới được ghi PostgreSQL sẽ nhìn vị trí trống từ FSM trước, việc này giảm thiểu truy cập trực tiếp (sinh I/O disk) vào file dữ liệu. File FSM nằm cùng vị trí với file dữ liệu và có tên = file_dữ_liệu_fsm (như ví dụ dưới).   
+> Visibility Map(VM): Mỗi bảng dữ liệu tồn tại tương ứng một visibility map (VM). Một block dữ liệu tương ứng với 1 bit trên VM. VACUUM xem trước thông tin VM của bảng dữ liệu, và chỉ thực hiện trên những block cần được VACUUM. File VM nằm cùng vị trí với file dữ liệu và có tên = file_dữ_liệu_vm (như ví dụ dưới).   
+
+	testdb=# create table testtbl(id integer);
+	CREATE TABLE
+	testdb=# insert into testtbl select generate_series(1,100);
+	INSERT 0 100
+	testdb=# delete from testtbl where id < 90;
+	DELETE 89
+	testdb=# checkpoint;
+	CHECKPOINT
+	testdb=# \! ls -l $PGDATA/base/16384/24576*
+	-rw-------  1 bocap  staff   8192 Jun 24 18:19 /Users/bocap/Downloads/pg94/data/base/16384/24576
+	-rw-------  1 bocap  staff  24576 Jun 24 18:19 /Users/bocap/Downloads/pg94/data/base/16384/24576_fsm
+	-rw-------  1 bocap  staff   8192 Jun 24 18:19 /Users/bocap/Downloads/pg94/data/base/16384/24576_vm
+
 
 ## Cập nhật lại thông tin thống kê
  
