@@ -5,10 +5,11 @@ Nguyên lý Streaming Replication của PostgreSQL dựa trên việc chuyển W
 Chức năng replication của PostgreSQL đầu tiên được thêm vào ở phiên bản 9.0. Sau nhiều cải tiến qua các phiên bản. Hiện tại replication nổi bật với chức năng logical replication trên phiên bản sắp tới PostgreSQL-10.
 Quá trình phát triển chức năng replication được tóm tắt như bên dưới.
 
+> Lưu ý PostgreSQL hiện tại chưa support multi master node. Tức là bạn không thể ghi dữ liệu lên Standby server mà chỉ có khả năng tham chiếu (ở chế độ hot_standby).
 
 * Chức năng thiếu đồng bộ (Asynchronous).
-Chức năng này gọi là thiếu đồng bộ. Vì dữ liệu cập nhật ở phía Master không được cập nhật tức thì ở Standby.
+Phải nói thêm là cũng ở phiên bản 9.0 này PostgreSQL có thêm chức năng hot_standby. Chức năng này cho phép tham chiếu dữ liệu ở phía Standby. Nếu chức năng này không hoạt động bạn không thể tham chiếu dữ liệu hay đơn giản là kết nối tới Standby server.
+Chức năng này gọi là thiếu đồng bộ. Vì dữ liệu cập nhật ở phía Master không được cập nhật tức thì ở Standby. Về nguyên lý thì bạn có thể tham khảo hình bên dưới.
 
-* Chức năng chưa đồng bộ (Asynchronous).
+* Chức năng tiền đồng bộ (Synchronous).
  
-Chức năng Replication của PostgreSQL được giới thiệu đầu tiên trên phiên bản 9.0 với chức năng đơn thuần là không đồng bộ (Asynchronous). sau đó đến tiền đồng bộ được giới thiệu ở phiên bản 9.1, replication từ standby (cascade replication) được phát triển ở phiên bản 9.2
