@@ -1,0 +1,57 @@
+hygiene  
+oral   
+cavity   
+stain   
+
+   
+grown ups: người lớn   
+mood: tâm trang    
+hail-fellow: thân thiết, thân mật.   
+deprivation: sự lấy đi, sự tước đoạt   
+struggle: sự đấu tranh, cố gắng.   
+routine: thói, thông thường   
+cope with: đối phó, đương đầu   
+rid: giải thoát   
+       get rid of   
+stroke: đột quỵ      
+impact on smt = affects smt   
+Malt: mạch nha   
+gin: rượu trắng   
+Vinegar: dấm   
+
+
+rest: relax, sleep, recover strenght   
+Get some rest and drink plenty of fluids.   
+belly   
+try to get some rest and take those pills.   
+Have some rest and drink medicine.   
+You should take the medicine and have a good rest.   
+Take some medicine and wrap yourself up with a warm blanket   
+My condition is bad, stomach ache and headache wont go away!   
+I feel discomfort, pain and upset stomach.   
+stomach cramps   
+I have a migraine and the stomach ache.   
+chills   
+symptoms could be; sweating, shivering, headache, muscle aches, loss of appetite, dehydration, general weakness
+You are more likely to have a runny nose, a cough, sore throath, or sneezing with fly.   
+
+
+
+
+
+medicine: treatment, healing, therapy, remedy, cure, medication, dose, drug, prescription, prevention of disease
+
+
+Diabetes: dai duong   
+fluids: chất lỏng   
+toxins: chất độc   
+impurities: tạp chất, không sạch   
+beverages: đồ uống   
+couch potato: béo   
+
+lobster: tôm hùm   
+dumbfound: ngớ ngẩn, ngạc nhiên, kinh ngạc   
+ she was dumbfounded at the sight that met her eyes   
+interdental: giữa 2 răng   
+ornamentation: đồ trang trí   
+
