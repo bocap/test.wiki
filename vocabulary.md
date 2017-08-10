@@ -1,7 +1,8 @@
-hygiene  
-oral   
-cavity   
-stain   
+hygiene: vệ sinh  
+oral: miệng, thuộc về miêng   
+oral hygiene 
+cavity: lỗ, lỗ hỏng trong khối kim, lỗ hổng, lỗ trống   
+stain: vết bẩn   
 
    
 grown ups: người lớn   
