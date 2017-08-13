@@ -1,3 +1,4 @@
+maternity: thai sản
 hygiene: vệ sinh  
 oral: miệng, thuộc về miêng   
 oral hygiene 
