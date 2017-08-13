@@ -1,4 +1,4 @@
-maternity: thai sản
+maternity ward: thai sản
 hygiene: vệ sinh  
 oral: miệng, thuộc về miêng   
 oral hygiene 
