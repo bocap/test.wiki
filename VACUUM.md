@@ -67,14 +67,58 @@ postgres=# select relpages,reltuples from pg_class where relname = 'testtbl';
 (1 row)
 ```
 
-## autovacuum
+## autovacuum  
+ autovacuum là chức năng tự động thực thi VACUUM hoặc ANALYZE khi cần thiết. Chức năng này hoạt động khi tham số autovacuum và track_counts thiết lập là on. Cả 2 tham số này đều mặc định là on nên autovacuum sẽ tự động hoạt động khi khởi động PostgreSQL.
+Khi tham số autovacuum là on. Sau khi khởi động PostgreSQL process "autovacuum launcher process" sẽ đảm nhận việc này.
+```
+BocapnoMacBook-Pro:postgres bocap$ ps -ef | grep autovacuum | grep  -v grep
+501  3169  3164   0 13Aug17 ??         0:03.13 postgres: autovacuum launcher process
+```
+Launcher process cứ mỗi autovacuum_naptime sẽ kiểm tra thông tin thống kê, nếu thấy bảng nào cần thiết VACUUM hoặc ANALYZE, launcher process sẽ khởi động các worker processes để thực hiện việc VACUUM hoặc ANALYZE.
+Số lượng process autovacuum worker được giới hạn bởi tham số autovacuum_max_workers (mặc định là 3).
 
-autovacuum là chức năng tự thực thi VACUUM hoặc ANALYZE khi cần thiết
+```
+BocapnoMacBook-Pro:postgres bocap$ ps -ef | grep autovacuum | grep  -v grep
+  501 26490 26484   0  1:14AM ??         0:00.01 postgres: autovacuum launcher process   
+  501 26618 26484   0  1:16AM ??         0:00.03 postgres: autovacuum worker process   postgres
+```
+
+Điều kiện cần thiết cho bảng được VACUUM hoặc ANALYZE bởi autovacuum như bên dưới.   
+
+* VACUUM  
+Bảng sẽ tự động được VACUUM khi số lượng dòng bị xoá hoặc update lớn hơn autovacuum_vacuum_scale_factor * tổng số lượng dòng + autovacuum_vacuum_threshold
+
+Ví dụ: số lượng dòng là 1000, thì mặc định khi số dòng bị xoá hoặc update lớn hơn 0.2*1000 + 50 = 250 bảng sẽ tự động được VACUUM
+
+* ANALYZE  
+Bảng sẽ tự động được ANALYZE khi số lượng dòng bị xoá hoặc update lớn hơn autovacuum_analyze_scale_factor * tổng số lượng dòng + autovacuum_analyze_threshold
+
+Ví dụ: số lượng dòng là 1000, thì mặc định khi số dòng bị xoá hoặc update lớn hơn 0.2*1000 + 50 = 250 bảng sẽ tự động được ANALYZE
 
 
- 
+## giám sát hoạt động autovacuum   
+Để biết đối tượng bảng có được VACUUM, ANALYZE hợp lý không ta có thể xem thông qua view pg_stat_all_tables.
+```
+postgres=# select last_vacuum,last_autovacuum,last_analyze,last_autoanalyze from pg_stat_all_tables where relid = (select oid from pg_class where relname = 'testtbl');
+          last_vacuum          |        last_autovacuum        | last_analyze |       last_autoanalyze        
+-------------------------------+-------------------------------+--------------+-------------------------------
+ 2017-08-26 23:50:28.025241+09 | 2017-08-27 01:16:04.664297+09 |              | 2017-08-27 01:16:04.665366+09
+(1 row)
+```
 
+Ngoài ra, ta có thể theo dõi tình trạng hoạt động của autovacuum thông qua việc thiết lập tham số log_autovacuum_min_duration = 0 (log tất cả các hoạt động autovacuum).
 
- 
+ví dụ:
+```
+2017-08-27 01:16:04.664 JST [26618] LOG:  automatic vacuum of table "postgres.public.testtbl": index scans: 0
+	pages: 1276 removed, 0 remain, 0 skipped due to pins, 0 skipped frozen
+	tuples: 100000 removed, 0 remain, 0 are dead but not yet removable, oldest xmin: 579
+	buffer usage: 3851 hits, 0 misses, 0 dirtied
+	avg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s
+	system usage: CPU: user: 0.02 s, system: 0.00 s, elapsed: 0.28 s
+2017-08-27 01:16:04.665 JST [26618] LOG:  automatic analyze of table "postgres.public.testtbl" system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+Sun Aug 27 01:16:04 JST 2017
+```
+
  
  
