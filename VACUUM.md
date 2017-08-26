@@ -39,8 +39,37 @@ VACUUM có chức năng giải quyết những vấn đề như trên(1).
 	-rw-------  1 bocap  staff   8192 Jun 24 18:19 /Users/bocap/Downloads/pg94/data/base/16384/24576_vm
 
 
-## Cập nhật lại thông tin thống kê
- 
+## Cập nhật lại thông tin thống kê   
+Nhiều người lầm tưởng rằng chỉ có chức năng ANALYZE mới cập nhật lại thông tin thống kê dùng bởi planner, nhưng thực tế VACUUM cũng cập nhật thông tin này. Cụ thể là relpages và reltuples trong system catalog pg_class.
+Do vậy nên có thể nói VACUUM cũng ảnh hưởng tới việc chọn plan thực thi.
+
+```
+postgres=# select relpages,reltuples from pg_class where relname = 'testtbl';
+ relpages | reltuples 
+----------+-----------
+        0 |         0
+(1 row)
+
+postgres=# insert into testtbl select generate_series(1,10),random()::text;
+INSERT 0 10
+postgres=# select relpages,reltuples from pg_class where relname = 'testtbl';
+ relpages | reltuples 
+----------+-----------
+        0 |         0
+(1 row)
+
+postgres=# vacuum testtbl;
+VACUUM
+postgres=# select relpages,reltuples from pg_class where relname = 'testtbl';
+ relpages | reltuples 
+----------+-----------
+        1 |        10
+(1 row)
+```
+
+## autovacuum
+
+autovacuum là chức năng tự thực thi VACUUM hoặc ANALYZE khi cần thiết
 
 
  
