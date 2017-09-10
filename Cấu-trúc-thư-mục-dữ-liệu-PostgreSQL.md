@@ -104,7 +104,25 @@ DangnoMacBook-Pro:postgresql-9.6.5 bocap$
 File chứa nội dung phiên bản PostgreSQL hiện tại   
 ví dụ:
 ```
-DangnoMacBook-Pro:postgresql-9.6.5 bocap$ cat $PGDATA/PG_VERSION
-9.6
+DangnoMacBook-Pro:postgresql-9.6.5 bocap$ ll $PGDATA/base
+total 0
+drwx------  270 bocap  wheel  9180 Sep 10 23:19 1
+drwx------  270 bocap  wheel  9180 Sep 10 23:19 12668
+drwx------  271 bocap  wheel  9214 Sep 10 23:32 12669
+DangnoMacBook-Pro:postgresql-9.6.5 bocap$ psql
+psql (9.6.5)
+Type "help" for help.
+
+postgres=> select oid, datname from pg_database;
+  oid  |  datname  
+-------+-----------
+ 12669 | postgres
+     1 | template1
+ 12668 | template0
+(3 rows)
+
+postgres=> 
 ```
+
+
 
