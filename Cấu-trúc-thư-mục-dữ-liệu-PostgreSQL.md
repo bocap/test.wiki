@@ -71,30 +71,29 @@ Cấu trúc thư mục đã tạo sau khi khởi động.
 ```
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ ll $PGDATA
 total 104
--rw-------   1 dangminhanh  wheel      4 Sep 10 23:19 PG_VERSION
-drwx------   5 dangminhanh  wheel    170 Sep 10 23:19 base
-drwx------  55 dangminhanh  wheel   1870 Sep 10 23:31 global
-drwx------   3 dangminhanh  wheel    102 Sep 10 23:19 pg_clog
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_commit_ts
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_dynshmem
--rw-------   1 dangminhanh  wheel   4477 Sep 10 23:19 pg_hba.conf
--rw-------   1 dangminhanh  wheel   1636 Sep 10 23:19 pg_ident.conf
-drwx------   4 dangminhanh  wheel    136 Sep 10 23:19 pg_logical
-drwx------   4 dangminhanh  wheel    136 Sep 10 23:19 pg_multixact
-drwx------   3 dangminhanh  wheel    102 Sep 10 23:31 pg_notify
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_replslot
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_serial
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_snapshots
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:31 pg_stat
-drwx------   4 dangminhanh  wheel    136 Sep 10 23:31 pg_stat_tmp
-drwx------   3 dangminhanh  wheel    102 Sep 10 23:19 pg_subtrans
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_tblspc
-drwx------   2 dangminhanh  wheel     68 Sep 10 23:19 pg_twophase
-drwx------   4 dangminhanh  wheel    136 Sep 10 23:19 pg_xlog
--rw-------   1 dangminhanh  wheel     88 Sep 10 23:19 postgresql.auto.conf
--rw-------   1 dangminhanh  wheel  22267 Sep 10 23:20 postgresql.conf
--rw-------   1 dangminhanh  wheel     37 Sep 10 23:31 postmaster.opts
--rw-------   1 dangminhanh  wheel     86 Sep 10 23:31 postmaster.pid
+-rw-------   1 bocap  wheel      4 Sep 10 23:19 PG_VERSION
+drwx------   5 bocap  wheel    170 Sep 10 23:19 base
+drwx------  55 bocap  wheel   1870 Sep 10 23:31 global
+drwx------   3 bocap  wheel    102 Sep 10 23:19 pg_clog
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_commit_ts
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_dynshmem
+-rw-------   1 bocap  wheel   4477 Sep 10 23:19 pg_hba.conf
+-rw-------   1 bocap  wheel   1636 Sep 10 23:19 pg_ident.conf
+drwx------   4 bocap  wheel    136 Sep 10 23:19 pg_logical
+drwx------   4 bocap  wheel    136 Sep 10 23:19 pg_multixact
+drwx------   3 bocap  wheel    102 Sep 10 23:31 pg_notify
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_replslot
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_serial
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_snapshots
+drwx------   2 bocap  wheel     68 Sep 10 23:31 pg_stat
+drwx------   4 bocap  wheel    136 Sep 10 23:31 pg_stat_tmp
+drwx------   3 bocap  wheel    102 Sep 10 23:19 pg_subtrans
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_tblspc
+drwx------   2 bocap  wheel     68 Sep 10 23:19 pg_twophase
+drwx------   4 bocap  wheel    136 Sep 10 23:19 pg_xlog
+-rw-------   1 bocap  wheel     88 Sep 10 23:19 postgresql.auto.conf
+-rw-------   1 bocap  wheel  22267 Sep 10 23:20 postgresql.conf
+-rw-------   1 bocap  wheel     37 Sep 10 23:31 postmaster.opts
+-rw-------   1 bocap  wheel     86 Sep 10 23:31 postmaster.pid
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ 
 ```
-
