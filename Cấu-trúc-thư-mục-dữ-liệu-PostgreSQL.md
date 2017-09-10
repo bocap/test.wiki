@@ -101,7 +101,7 @@ DangnoMacBook-Pro:postgresql-9.6.5 bocap$
 ```
 
 
-File chứa nội dung phiên bản PostgreSQL hiện tại
+File chứa nội dung phiên bản PostgreSQL hiện tại   
 ví dụ:
 ```
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ cat $PGDATA/PG_VERSION
