@@ -67,7 +67,10 @@ postgres=> \q
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$
 ```
 
-Cấu trúc thư mục đã tạo sau khi khởi động.
+# Cấu trúc thư mục PostgreSQL
+Sau khi khởi động PostgreSQL 1 database cluster sẽ có cấu trúc như bên dưới.
+> Phiên bản PostgreSQL-10 sắp tới sẽ hơi khác ví dụ thư mục log pg_log (khi thiết lập lưu trữ log logging_colector = on) sẽ trở thành log, thư mục transaction log pg_xlog sẽ trở thành pg_wal, etc.
+
 ```
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ ll $PGDATA
 total 104
@@ -97,3 +100,4 @@ drwx------   4 bocap  wheel    136 Sep 10 23:19 pg_xlog
 -rw-------   1 bocap  wheel     86 Sep 10 23:31 postmaster.pid
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ 
 ```
+
