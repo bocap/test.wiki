@@ -1,3 +1,7 @@
+```
+DangnoMacBook-Pro:postgresql-9.6.5 bocap$ cat /usr/local/pgsql/pg9600/data/postmaster.opts 
+/usr/local/pgsql/pg9600/bin/postgres
+```
 # Thư mục dữ liệu PostgreSQL
 Để chạy 1 câu lệnh SQL, tạo bảng dữ liệu, hay lưu trữ dữ liệu PostgreSQL cũng như các RDBMS khác chúng ta cần 1 thư mục chứa dữ liệu, PostgreSQL gọi đó là database cluster. Sau khi cài đặt PostgreSQL, database cluster được tạo ra bởi lệnh initdb. Nếu cài đặt qua installer trên Windows, database cluster sẽ tự động được tạo ra trong quá trình cài đặt.
 > Các database cluster phân biệt bởi parameter port (postgresql.conf). Ta có thể cài đặt nhiều database cluster trên một hệ điều hành bằng cách đặt port khác nhau cho mỗi database cluster.
@@ -123,6 +127,5 @@ postgres=> select oid, datname from pg_database;
 
 postgres=> 
 ```
-
 
 
