@@ -12,6 +12,16 @@ This user must also own the server process.
 The database cluster will be initialized with locale "C".
 The default text search configuration will be set to "english".
 
+
+File chứa nội dung phiên bản PostgreSQL hiện tại
+ví dụ:
+```
+DangnoMacBook-Pro:postgresql-9.6.5 bocap$ cat $PGDATA/PG_VERSION
+9.6
+```
+
+
+
 Data page checksums are disabled.
 
 creating directory /usr/local/pgsql/pg9600/data ... ok
