@@ -1,0 +1,13 @@
+> Tản mạn: Tối hôm trước làm về sớm, thằng cùng chỗ làm rủ qua quán sashimi thịt ngựa. Không biết ăn thịt but đi ăn cùng cho vui nên đi. Nhắm mắt nuốt được vài miếng chấm toàn mù tạc xong tối về đau bụng cả đêm. Đúng là cái gì cũng phải có lửa mới hiệu quả được. Xin lỗi các bạn thời gian vừa qua blog PostgreSQL Việt Nam hơi thiếu lửa.
+
+# Backup dữ liệu trên PostgreSQL  
+Hôm nay bocap sẽ tái khởi động với bài viết các cách thức backup dữ liệu trên PostgreSQL.  
+Có một số cách phân but về tổng quan backup trên backup được chia làm 2 loại "offline backup", "online backup". Đối với từng loại backup có những đặc điểm tốt xấu riêng. Hãy tìm hiểu và lựa chọn phương pháp phù hợp với môi trường của bạn.  
+
+## Offline backup
+Là hình thức backup dữ liệu khi PostgreSQL Server đã dừng hoạt động.  
+Ở hình thức này chỉ 
+
+
+## Online backup
+Là hình thức backup dữ liệu khi PostgreSQL vẫn đang hoạt động và cho phép ảnh hưởng tới môi trường Database của bạn ở một mức độ cho phép. Đối với Online backup chugns ta
