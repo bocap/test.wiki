@@ -114,7 +114,7 @@ total 65544
 DangnoMacBook-Pro:~ bocap$ 
 ```
 
-## Một số yêu lưu ý khi backup  
+## Một số lưu ý khi backup  
 Khi backup, đối với từng hệ thống khác nhau, sẽ có những yêu cầu khác nhau. Thường khi backup users cần để ý tới những quan điểm bên dưới để đối ứng với yêu cầu hệ thống.  
 * Cần restore dữ liệu về thời điểm nào.  
   Ví dụ: Khi hệ thống bị trouble, muốn restore về thời điểm gần nhất thì nên sử dụng phương pháp Online backup vật lý.  
