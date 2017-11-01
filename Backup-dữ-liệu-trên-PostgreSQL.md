@@ -31,7 +31,7 @@ drwxrwxr-x. 2 bocap bocap 6 11月  1 12:50 data_11-01-17
 Là hình thức backup dữ liệu khi PostgreSQL vẫn đang hoạt động và cho phép ảnh hưởng tới môi trường Database(ví dụ: ACCESS SHARE lock từ pg_dump hay ảnh hưởng I/O từ backup) của bạn ở một mức độ cho phép.  
 Hình thức backup này có thể thực hiện bởi cả 2 phương pháp backup vật lý và logic.
 
-### Backup logic   
+### Online logic backup  
 Sử dụng lệnh pg_dump (backup theo đơn vị bảng, schema, .., database), hoặc pg_dumpall (backup toàn bộ dữ liệu của database cluster) để backup dữ liệu. Các câu lệnh này sẽ connect tới PostgreSQL và lấy dữ liệu theo dạng logic (SQL) và lưu trữ dưới dạng text hoặc tar(zip). Các câu lệnh này cũng restore dữ liệu về thời điểm chạy câu lệnh pg_dump/pg_dumpall.  
 Bắt đầu từ phiên bản PostgreSQL 9.3 pg_dump/pg_restore(9.2~) có thêm chức năng backup/restore dữ liệu song song (sử dụng nhiều connections). Trong những môi trường nhiều CPU và Disk có tính năng tốt có thể sử dụng chức năng này một cách hiệu quả.  
 Đặc điểm của hình thức backup này.
@@ -58,7 +58,7 @@ COPY testtbl (id) FROM stdin;
 DangnoMacBook-Pro:~ bocap$ 
 ```
 
-### Backup vật lý  
+### Online backup vật lý  
 Là cách tạo 1 basebackup (sử dụng lệnh pg_basebackup hoặc function pg_start_backup/pg_stop_backup) kết hợp với việc xuất archive log (transaction log được lưu trữ thông qua parameter archive_command). Khi restore ta tạo file recovery.conf trong thư mục data (basebackup), điền nội dung restore WAL từ đâu (parameter restore_command) sau đó khởi động database từ thư mục basebackup.  
 Dữ liệu backup sẽ được phục hồi tới thời điểm archive_command chạy lần cuối cùng (lệnh chỉ định trong archive_command sẽ được chạy khi dung lượng transaction đủ 16MB, hoặc quá thời gian chỉ định trong archive_timeout từ lần archive trước).  
 Đặc điểm của hình thức backup này.
@@ -113,5 +113,14 @@ total 65544
 -rw-------  1 bocap  wheel       305 Nov  1 20:45 000000010000000000000015.00000028.backup
 DangnoMacBook-Pro:~ bocap$ 
 ```
+
+## Một số yêu lưu ý khi backup  
+Khi backup, đối với từng hệ thống khác nhau, sẽ có những yêu cầu khác nhau. Thường khi backup users cần để ý tới những quan điểm bên dưới để đối ứng với yêu cầu hệ thống.  
+* Cần restore dữ liệu về thời điểm nào.  
+  Ví dụ: Khi hệ thống bị trouble, muốn restore về thời điểm gần nhất thì nên sử dụng phương pháp Online backup vật lý.  
+* Dung lượng dữ liệu backup.  
+  Ví dụ: Cần backup dữ liệu với dung lượng thấp thì nên sử dụng Online logic backup 
+* Mức độ ảnh hưởng tới hệ thống.  
+  Ví dụ: Tính năng ổ cứng không tốt, không muốn xuất archive log để giảm Disk I/O thì không nên sử dụng phương pháp Online backup vật lý.  
 
 
