@@ -7,7 +7,10 @@ Có một số cách phân but về tổng quan backup trên PostgreSQL được
 ## Offline backup
 Là hình thức backup dữ liệu khi PostgreSQL Server đã dừng hoạt động. Nên phương pháp này chỉ có thể backup theo phương pháp vật lý.  
 Sau khi dừng hoạt động từ server (pg_ctl stop -mf), chúng ta copy cả thư mục dữ liệu (database cluster). Nếu có sử dụng tablespace để lưu trữ dữ liệu ngoài thư mục dữ liệu thì phải backup cả những thư mục đó.  
-Sử dụng phương pháp này, dữ liệu backup sẽ là toàn bộ database cluster, và restore dữ liệu về thời điểm thực hiện sao lưu.  
+Đặc điểm của hình thức backup này.
+* Ảnh hưởng tới hệ thống: Phải stop database trước khi backup.  
+* Phạm vi backup: Toàn bộ database cluster.  
+* Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu.  
 
 ```
 [bocap@localhost ~]$ pg_ctl stop -mf
@@ -31,11 +34,84 @@ Hình thức backup này có thể thực hiện bởi cả 2 phương pháp bac
 ### Backup logic   
 Sử dụng lệnh pg_dump (backup theo đơn vị bảng, schema, .., database), hoặc pg_dumpall (backup toàn bộ dữ liệu của database cluster) để backup dữ liệu. Các câu lệnh này sẽ connect tới PostgreSQL và lấy dữ liệu theo dạng logic (SQL) và lưu trữ dưới dạng text hoặc tar(zip). Các câu lệnh này cũng restore dữ liệu về thời điểm chạy câu lệnh pg_dump/pg_dumpall.  
 Bắt đầu từ phiên bản PostgreSQL 9.3 pg_dump/pg_restore(9.2~) có thêm chức năng backup/restore dữ liệu song song (sử dụng nhiều connections). Trong những môi trường nhiều CPU và Disk có tính năng tốt có thể sử dụng chức năng này một cách hiệu quả.  
+Đặc điểm của hình thức backup này.
+* Ảnh hưởng tới hệ thống: Có thể backup khi database đang hoạt động.    
+* Phạm vi backup: bảng, schema, ..database hoặc toàn bộ database cluster.  
+* Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu. 
+
+```
+DangnoMacBook-Pro:~ bocap$ psql -c "select * from testtbl"
+ id 
+----
+  1
+(1 row)
+
+DangnoMacBook-Pro:~ bocap$ pg_dump --table testtbl -f /tmp/testdump
+DangnoMacBook-Pro:~ bocap$ cat /tmp/testdump | grep -v -e SET -e "\-" -e "^$"
+CREATE TABLE testtbl (
+    id integer
+);
+ALTER TABLE testtbl OWNER TO postgres;
+COPY testtbl (id) FROM stdin;
+1
+\.
+DangnoMacBook-Pro:~ bocap$ 
+```
 
 ### Backup vật lý  
 Là cách tạo 1 basebackup (sử dụng lệnh pg_basebackup hoặc function pg_start_backup/pg_stop_backup) kết hợp với việc xuất archive log (transaction log được lưu trữ thông qua parameter archive_command). Khi restore ta tạo file recovery.conf trong thư mục data (basebackup), điền nội dung restore WAL từ đâu (parameter restore_command) sau đó khởi động database từ thư mục basebackup.  
-Dữ liệu backup sẽ được phục hồi tới thời điểm archive_command chạy lần cuối cùng (lệnh chỉ định trong archive_command sẽ được chạy khi dung lượng transaction đủ 16MB, hoặc quá thời gian chỉ định trong archive_timeout từ lần archive trước)  
+Dữ liệu backup sẽ được phục hồi tới thời điểm archive_command chạy lần cuối cùng (lệnh chỉ định trong archive_command sẽ được chạy khi dung lượng transaction đủ 16MB, hoặc quá thời gian chỉ định trong archive_timeout từ lần archive trước).  
+Đặc điểm của hình thức backup này.
+* Ảnh hưởng tới hệ thống: Có thể backup khi database đang hoạt động.    
+* Phạm vi backup: bảng, schema, ..database hoặc toàn bộ database cluster.  
+* Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu. 
 
-
+```
+DangnoMacBook-Pro:~ bocap$ grep replication $PGDATA/pg_hba.conf | grep -v "#"
+host    replication     postgres        127.0.0.1/32            trust
+host    replication     postgres        ::1/128                 trust
+DangnoMacBook-Pro:~ bocap$ grep -e max_wal_senders -e wal_level -e archive_ $PGDATA/postgresql.conf
+wal_level = replica			# minimal, replica, or logical
+archive_mode = on		# enables archiving; off, on, or always
+archive_command = 'test ! -f /mnt/archivedir/%f && cp %p /mnt/archivedir/%f'
+archive_timeout = 30s		# force a logfile segment switch after this
+max_wal_senders = 10		# max number of walsender processes
+#max_standby_archive_delay = 30s	# max delay before canceling queries
+DangnoMacBook-Pro:~ bocap$ ll /mnt/archivedir/
+DangnoMacBook-Pro:~ bocap$ ll /mnt/data
+DangnoMacBook-Pro:~ bocap$ pg_basebackup -D /mnt/data -h localhost
+NOTICE:  pg_stop_backup complete, all required WAL segments have been archived
+DangnoMacBook-Pro:~ bocap$ ll /mnt/data 
+total 96
+-rw-------   1 bocap  wheel      4 Nov  1 20:45 PG_VERSION
+-rw-------   1 bocap  wheel    208 Nov  1 20:45 backup_label
+drwx------   5 bocap  wheel    170 Nov  1 20:45 base
+drwx------  56 bocap  wheel   1904 Nov  1 20:45 global
+drwx------   3 bocap  wheel    102 Nov  1 20:45 pg_clog
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_commit_ts
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_dynshmem
+-rw-------   1 bocap  wheel   4469 Nov  1 20:45 pg_hba.conf
+-rw-------   1 bocap  wheel   1636 Nov  1 20:45 pg_ident.conf
+drwx------   4 bocap  wheel    136 Nov  1 20:45 pg_logical
+drwx------   4 bocap  wheel    136 Nov  1 20:45 pg_multixact
+drwx------   3 bocap  wheel    102 Nov  1 20:45 pg_notify
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_replslot
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_serial
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_snapshots
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_stat
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_stat_tmp
+drwx------   3 bocap  wheel    102 Nov  1 20:45 pg_subtrans
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_tblspc
+drwx------   2 bocap  wheel     68 Nov  1 20:45 pg_twophase
+drwx------   3 bocap  wheel    102 Nov  1 20:45 pg_xlog
+-rw-------   1 bocap  wheel     88 Nov  1 20:45 postgresql.auto.conf
+-rw-------   1 bocap  wheel  22320 Nov  1 20:45 postgresql.conf
+DangnoMacBook-Pro:~ bocap$ ll /mnt/archivedir/
+total 65544
+-rw-------  1 bocap  wheel  16777216 Nov  1 20:45 000000010000000000000014
+-rw-------  1 bocap  wheel  16777216 Nov  1 20:45 000000010000000000000015
+-rw-------  1 bocap  wheel       305 Nov  1 20:45 000000010000000000000015.00000028.backup
+DangnoMacBook-Pro:~ bocap$ 
+```
 
 
