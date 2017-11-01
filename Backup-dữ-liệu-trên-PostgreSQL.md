@@ -16,7 +16,7 @@ server stopped
 [bocap@localhost ~]$ ls -l /mnt/backup/
 合計 0
 drwxrwxr-x. 2 bocap bocap 6 11月  1 12:50 data_11-01-17
-[bocap@localhost ~]$ tar cvfz mnt/backup/data_11-01-17/data.tar.gz $PGDATA 
+[bocap@localhost ~]$ tar cvfz /mnt/backup/data_11-01-17/data.tar.gz $PGDATA 
 [bocap@localhost ~]$ ll  /mnt/backup/data_11-01-17/
 合計 130956
 -rw-rw-r--. 1 bocap bocap 134096110 11月  1 12:53 data.tar.gz
