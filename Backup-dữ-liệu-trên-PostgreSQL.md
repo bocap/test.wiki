@@ -7,7 +7,8 @@ Có một số cách phân but về tổng quan backup trên PostgreSQL được
 ## Offline backup
 Là hình thức backup dữ liệu khi PostgreSQL Server đã dừng hoạt động. Nên phương pháp này chỉ có thể backup theo phương pháp vật lý.  
 Sau khi dừng hoạt động từ server (pg_ctl stop -mf), chúng ta copy cả thư mục dữ liệu (database cluster). Nếu có sử dụng tablespace để lưu trữ dữ liệu ngoài thư mục dữ liệu thì phải backup cả những thư mục đó.  
-Sử dụng phương pháp này, dữ liệu sẽ được phục hồi vào thời điểm backup khi restore.  
+Sử dụng phương pháp này, dữ liệu backup sẽ là toàn bộ database cluster, và restore dữ liệu về thời điểm thực hiện sao lưu.  
+
 ```
 [bocap@localhost ~]$ pg_ctl stop -mf
 waiting for server to shut down.... done
@@ -23,11 +24,18 @@ drwxrwxr-x. 2 bocap bocap 6 11月  1 12:50 data_11-01-17
 [bocap@localhost ~]$ 
 ```
 
-## Online backup
+## Online backup  
 Là hình thức backup dữ liệu khi PostgreSQL vẫn đang hoạt động và cho phép ảnh hưởng tới môi trường Database(ví dụ: ACCESS SHARE lock từ pg_dump hay ảnh hưởng I/O từ backup) của bạn ở một mức độ cho phép.  
 Hình thức backup này có thể thực hiện bởi cả 2 phương pháp backup vật lý và logic.
 
-### Phương pháp backup vật lý   
+### Backup logic   
+Sử dụng lệnh pg_dump (backup theo đơn vị bảng, schema, .., database), hoặc pg_dumpall (backup toàn bộ dữ liệu của database cluster) để backup dữ liệu. Các câu lệnh này sẽ connect tới PostgreSQL và lấy dữ liệu theo dạng logic (SQL) và lưu trữ dưới dạng text hoặc tar(zip). Các câu lệnh này cũng restore dữ liệu về thời điểm chạy câu lệnh pg_dump/pg_dumpall.  
+Bắt đầu từ phiên bản PostgreSQL 9.3 pg_dump/pg_restore(9.2~) có thêm chức năng backup/restore dữ liệu song song (sử dụng nhiều connections). Trong những môi trường nhiều CPU và Disk có tính năng tốt có thể sử dụng chức năng này một cách hiệu quả.  
 
-### Phương pháp backup logic  
+### Backup vật lý  
+Là cách tạo 1 basebackup (sử dụng lệnh pg_basebackup hoặc function pg_start_backup/pg_stop_backup) kết hợp với việc xuất archive log (transaction log được lưu trữ thông qua parameter archive_command). Khi restore ta tạo file recovery.conf trong thư mục data (basebackup), điền nội dung restore WAL từ đâu (parameter restore_command) sau đó khởi động database từ thư mục basebackup.  
+Dữ liệu backup sẽ được phục hồi tới thời điểm archive_command chạy lần cuối cùng (lệnh chỉ định trong archive_command sẽ được chạy khi dung lượng transaction đủ 16MB, hoặc quá thời gian chỉ định trong archive_timeout từ lần archive trước)  
+
+
+
 
