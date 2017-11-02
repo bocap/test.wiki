@@ -12,6 +12,9 @@ Sau khi dừng hoạt động từ server (pg_ctl stop -mf), chúng ta copy cả
 * Phạm vi backup: Toàn bộ database cluster.  
 * Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu.  
 
+Chú ý:
+* Nếu database cluster sử dụng tính năng lưu trữ dữ liệu bên ngoài database cluster (tablespace), hoặc lưu trữ WAL ngoài database cluter, khi backup cũng phải backup các đối tượng này.
+
 ```
 [bocap@localhost ~]$ pg_ctl stop -mf
 waiting for server to shut down.... done
