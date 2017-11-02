@@ -43,8 +43,9 @@ Bắt đầu từ phiên bản PostgreSQL 9.3 pg_dump/pg_restore(9.2~) có thêm
 * Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu. 
 
 Chú ý:
-* pg_dump/pg_dumpall 
-* 
+* pg_dump/pg_dumpall sẽ lần lượt lock tất cả các đối tượng backup (tables) ở chế độ AccessShareLock, nên cần chú ý khi thực hiện các thao tác có lock xung đột. Tham khảo thêm [PostgreSQL Locks](https://www.postgresql.vn/blog/postgres_lock)
+* Backup với định dạng text có thể restore bằng psql. Ở các định dạng khác, ta restore bằng lệnh pg_restore.  
+* Với option -Z pg_dump có thể nén dữ liệu backup với nhiều mức độ (0-9, mặc định là 6). But khi mức độ nén cao tỷ lệ CPU cũng sẽ cao theo. Nên cân đối hợp lý giữa CPU và dung lượng lưu trữ.    
 
 ```
 DangnoMacBook-Pro:~ bocap$ psql -c "select * from testtbl"
@@ -121,6 +122,11 @@ total 65544
 DangnoMacBook-Pro:~ bocap$ 
 ```
 
+Chú ý:
+* Xử lý tạo một basebackup giống như copy hoàn toàn một database cluster. Nên nếu dữ liệu lớn sẽ mất nhiều thời gian.  
+* Khi pg_basebackup chạy lệnh này sẽ thực hiện một CHECKPOINT, mặc định CHECKPOINT này chạy ở chế độ chậm spread (có thể chậm hơn so với thông thường = checkpoint_completion_target * checkpoint_timeout = 2.5 phút). Nên cất nhắc chạy ở chế độ nhanh (-c fast) nếu muốn pg_basebackup diễn ra nhanh hơn. But cũng nên chú ý workload lớn khi CHECKPOINT nhanh có thể ảnh hưởng tới hệ thống database.  
+* pg_basebackup mặc định không copy WAL (transaction log) sinh ra trong lúc chạy lệnh. Sử dụng option -x nếu muốn tạo một pg_basebackup sử dụng trong cấu hình replication.  
+
 ## Một số lưu ý khi backup  
 Khi backup, đối với từng hệ thống khác nhau, sẽ có những yêu cầu khác nhau. Thường khi backup users cần để ý tới những quan điểm bên dưới để đối ứng với yêu cầu hệ thống.  
 * Cần restore dữ liệu về thời điểm nào.  
@@ -129,5 +135,4 @@ Khi backup, đối với từng hệ thống khác nhau, sẽ có những yêu c
   Ví dụ: Cần backup dữ liệu với dung lượng thấp thì nên sử dụng Online logic backup 
 * Mức độ ảnh hưởng tới hệ thống.  
   Ví dụ: Tính năng ổ cứng không tốt, không muốn xuất archive log để giảm Disk I/O thì không nên sử dụng phương pháp Online backup vật lý.  
-
 
