@@ -42,6 +42,10 @@ Bắt đầu từ phiên bản PostgreSQL 9.3 pg_dump/pg_restore(9.2~) có thêm
 * Phạm vi backup: bảng, schema, ..database hoặc toàn bộ database cluster.  
 * Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu. 
 
+Chú ý:
+* pg_dump/pg_dumpall 
+* 
+
 ```
 DangnoMacBook-Pro:~ bocap$ psql -c "select * from testtbl"
  id 
