@@ -74,6 +74,11 @@ Dữ liệu backup sẽ được phục hồi tới thời điểm archive_comma
 * Phạm vi backup: bảng, schema, ..database hoặc toàn bộ database cluster.  
 * Thời điểm phục hồi khi restore: Thời điểm thực hiện sao lưu. 
 
+Chú ý:
+* Xử lý tạo một basebackup giống như copy hoàn toàn một database cluster. Nên nếu dữ liệu lớn sẽ mất nhiều thời gian.  
+* Khi pg_basebackup chạy lệnh này sẽ thực hiện một CHECKPOINT, mặc định CHECKPOINT này chạy ở chế độ chậm spread (có thể chậm hơn so với thông thường = checkpoint_completion_target * checkpoint_timeout = 2.5 phút). Nên cất nhắc chạy ở chế độ nhanh (-c fast) nếu muốn pg_basebackup diễn ra nhanh hơn. But cũng nên chú ý workload lớn khi CHECKPOINT nhanh có thể ảnh hưởng tới hệ thống database.  
+* pg_basebackup mặc định không copy WAL (transaction log) sinh ra trong lúc chạy lệnh. Sử dụng option -x nếu muốn tạo một pg_basebackup sử dụng trong cấu hình replication.  
+
 ```
 DangnoMacBook-Pro:~ bocap$ grep replication $PGDATA/pg_hba.conf | grep -v "#"
 host    replication     postgres        127.0.0.1/32            trust
@@ -122,11 +127,6 @@ total 65544
 DangnoMacBook-Pro:~ bocap$ 
 ```
 
-Chú ý:
-* Xử lý tạo một basebackup giống như copy hoàn toàn một database cluster. Nên nếu dữ liệu lớn sẽ mất nhiều thời gian.  
-* Khi pg_basebackup chạy lệnh này sẽ thực hiện một CHECKPOINT, mặc định CHECKPOINT này chạy ở chế độ chậm spread (có thể chậm hơn so với thông thường = checkpoint_completion_target * checkpoint_timeout = 2.5 phút). Nên cất nhắc chạy ở chế độ nhanh (-c fast) nếu muốn pg_basebackup diễn ra nhanh hơn. But cũng nên chú ý workload lớn khi CHECKPOINT nhanh có thể ảnh hưởng tới hệ thống database.  
-* pg_basebackup mặc định không copy WAL (transaction log) sinh ra trong lúc chạy lệnh. Sử dụng option -x nếu muốn tạo một pg_basebackup sử dụng trong cấu hình replication.  
-
 ## Một số lưu ý khi backup  
 Khi backup, đối với từng hệ thống khác nhau, sẽ có những yêu cầu khác nhau. Thường khi backup users cần để ý tới những quan điểm bên dưới để đối ứng với yêu cầu hệ thống.  
 * Cần restore dữ liệu về thời điểm nào.  
@@ -135,4 +135,3 @@ Khi backup, đối với từng hệ thống khác nhau, sẽ có những yêu c
   Ví dụ: Cần backup dữ liệu với dung lượng thấp thì nên sử dụng Online logic backup 
 * Mức độ ảnh hưởng tới hệ thống.  
   Ví dụ: Tính năng ổ cứng không tốt, không muốn xuất archive log để giảm Disk I/O thì không nên sử dụng phương pháp Online backup vật lý.  
-
