@@ -5,7 +5,7 @@ Chào các bạn, chắc hẳn lúc mới đầu sử dụng PostgreSQL bạn đ
 Tới phiên bản PostgreSQL 10, PostgreSQL có những file settings như bên dưới. 
 > PostgreSQL 10 có nhiều thay đổi về file name, parameter name,... But may mắn là tên file setting thì không có thay đổi.
 
-```shell
+```bash
 DangnoMacBook-Pro:~ dangminhanh$ grep -e max_wal_senders -e wal_level -e archive_ $PGDATA/postgresql.conf
 wal_level = replica			# minimal, replica, or logical
 archive_mode = on		# enables archiving; off, on, or always
