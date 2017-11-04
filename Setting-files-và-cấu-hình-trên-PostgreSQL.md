@@ -257,3 +257,5 @@ LOG:  started streaming WAL from primary at 4/80000000 on timeline 1
 
 DangnoMacBook-Pro:~ bocap$
 ```
+
+:boom:
