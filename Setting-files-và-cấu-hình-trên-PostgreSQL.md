@@ -21,3 +21,6 @@ DangnoMacBook-Pro:~ bocap$
 | postgresql.auto.conf | Được thêm vào PostgreSQL 9.4, file này có nội dung được ghi vào khi thực hiện lệnh ALTER SYSTEM để thay đổi parameters.|
 | postgresql.conf | File cấu hình chính của PostgreSQL Server. |
 | recovery.conf | sử dụng khi restore dữ liệu từ basebackup hoặc dùng trong cấu hình standby |
+
+***
+ ## pg_hba.conf  
