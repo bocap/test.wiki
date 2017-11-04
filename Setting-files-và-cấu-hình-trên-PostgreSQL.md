@@ -146,6 +146,10 @@ log_disconnections = 'on'
 postgres=# \q
 LOG:  disconnection: session time: 0:00:33.338 user=postgres database=postgres host=[local]
 DangnoMacBook-Pro:~ bocap$ 
+```
+
+Parameter max_connections được thay đổi sau khi server restart.
+```
 DangnoMacBook-Pro:~ bocap$ pg_ctl restart
 waiting for server to shut down....LOG:  received fast shutdown request
 LOG:  aborting any active transactions
@@ -174,8 +178,82 @@ postgres=#
 ```
 
 ## postgresql.conf  
-Giống như postgresql.auto.conf, cách phản
-
+Giống như postgresql.auto.conf, cách phản của postgresql.conf cũng như vậy.  
+Ở postgresql.conf và postgresql.auto.conf các parameters dưới đây cần restart server để phản ánh sau config.
 ```
+postgres=# select name,context from pg_settings where context = 'postmaster';
+                name                 |  context   
+-------------------------------------+------------
+ allow_system_table_mods             | postmaster
+ archive_mode                        | postmaster
+ autovacuum_freeze_max_age           | postmaster
+ autovacuum_max_workers              | postmaster
+ autovacuum_multixact_freeze_max_age | postmaster
+ bonjour                             | postmaster
+ bonjour_name                        | postmaster
+ cluster_name                        | postmaster
+ config_file                         | postmaster
+ data_directory                      | postmaster
+ dynamic_shared_memory_type          | postmaster
+ event_source                        | postmaster
+ external_pid_file                   | postmaster
+ hba_file                            | postmaster
+ hot_standby                         | postmaster
+ huge_pages                          | postmaster
+ ident_file                          | postmaster
+ listen_addresses                    | postmaster
+ logging_collector                   | postmaster
+ max_connections                     | postmaster
+ max_files_per_process               | postmaster
+ max_locks_per_transaction           | postmaster
+ max_pred_locks_per_transaction      | postmaster
+ max_prepared_transactions           | postmaster
+ max_replication_slots               | postmaster
+ max_wal_senders                     | postmaster
+ max_worker_processes                | postmaster
+ old_snapshot_threshold              | postmaster
+ port                                | postmaster
+ shared_buffers                      | postmaster
+ shared_preload_libraries            | postmaster
+ ssl                                 | postmaster
+ ssl_ca_file                         | postmaster
+ ssl_cert_file                       | postmaster
+ ssl_ciphers                         | postmaster
+ ssl_crl_file                        | postmaster
+ ssl_ecdh_curve                      | postmaster
+ ssl_key_file                        | postmaster
+ ssl_prefer_server_ciphers           | postmaster
+ superuser_reserved_connections      | postmaster
+ track_activity_query_size           | postmaster
+ track_commit_timestamp              | postmaster
+ unix_socket_directories             | postmaster
+ unix_socket_group                   | postmaster
+ unix_socket_permissions             | postmaster
+ wal_buffers                         | postmaster
+ wal_level                           | postmaster
+ wal_log_hints                       | postmaster
+(48 rows)
 ```
 
+## recovery.conf
+Khi server start nếu thư mục dữ liệu tồn tại file recovery.conf PostgreSQL sẽ đọc file này và thực hiện quá trình recovery như trong file recovery.conf chỉ định.  
+Ví dụ bên dưới mình tạo một standby và thiết lập recovery.conf để khi standby server khi khởi động trước hết sẽ restore archive log từ "/mnt/archivedir/".  
+```
+DangnoMacBook-Pro:~ bocap$ pg_basebackup -h localhost -R -x -D $PGDATA.sby
+LOG:  disconnection: session time: 0:00:01.258 user=postgres database= host=::1 port=63760
+DangnoMacBook-Pro:~ bocap$ echo port=9606 >> $PGDATA.sby/postgresql.conf
+DangnoMacBook-Pro:~ bocap$ cat >> $PGDATA.sby/recovery.conf <<EOF
+> restore_command = 'cp /mnt/archivedir/%f "%p"'
+> EOF
+DangnoMacBook-Pro:~ bocap$ pg_ctl start -D $PGDATA.sby
+server starting
+DangnoMacBook-Pro:~ bocap$ LOG:  database system was interrupted; last known up at 2017-11-04 23:10:05 JST
+LOG:  entering standby mode
+LOG:  restored log file "00000001000000040000007F" from archive
+LOG:  redo starts at 4/7F000060
+LOG:  consistent recovery state reached at 4/7F000130
+cp: /mnt/archivedir/000000010000000400000080: No such file or directory
+LOG:  started streaming WAL from primary at 4/80000000 on timeline 1
+
+DangnoMacBook-Pro:~ bocap$
+```
