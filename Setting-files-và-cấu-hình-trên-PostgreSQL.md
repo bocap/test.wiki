@@ -14,13 +14,14 @@ DangnoMacBook-Pro:~ bocap$ ll $PGDATA | grep conf
 DangnoMacBook-Pro:~ bocap$ 
 ```  
 
-| File Setting  | Mục đích sử dụng |
-| ------------- |:----------------|
-| pg_hba.conf   | File cấu hình xác thực cho PostgreSQL server. Chỉ những host được cấu hình cho phép từ file này mới được phép xác thực tới server. File này cũng cấu hình phương pháp xác thực tới server. Ví dụ: trust(không xác thực password), password(plain text password), md5(xác thực bằng password được hash md5), ident(sử dụng xác thực thông qua OS user), ...|
-| pg_ident.conf | File cấu hình mapping cho OS user với PostgreSQL trong trong phương pháp xác thực |
-| postgresql.auto.conf | Được thêm vào PostgreSQL 9.4, file này có nội dung được ghi vào khi thực hiện lệnh ALTER SYSTEM để thay đổi parameters.|
-| postgresql.conf | File cấu hình chính của PostgreSQL Server. |
-| recovery.conf | sử dụng khi restore dữ liệu từ basebackup hoặc dùng trong cấu hình standby |
+| File Setting  | Mục đích sử dụng | Cách phản ảnh sau config |
+| ------------- |:----------------|:-------------------------| 
+| pg_hba.conf   | File cấu hình xác thực cho PostgreSQL server. Chỉ những host được cấu hình cho phép từ file này mới được phép xác thực tới server. File này cũng cấu hình phương pháp xác thực tới server. Ví dụ: trust(không xác thực password), password(plain text password), md5(xác thực bằng password được hash md5), ident(sử dụng xác thực thông qua OS user), ...| reload |
+| pg_ident.conf | File cấu hình mapping cho OS user với PostgreSQL trong trong phương pháp xác thực | reload |
+| postgresql.auto.conf | Được thêm vào PostgreSQL 9.4, file này có nội dung được ghi vào khi thực hiện lệnh ALTER SYSTEM để thay đổi parameters. Khuyến cáo là không nên chỉnh sửa trực tiếp file này. | reload, restart |
+| postgresql.conf | File cấu hình chính của PostgreSQL Server. | reload restart |
+| recovery.conf | sử dụng khi restore dữ liệu từ basebackup hoặc dùng trong cấu hình standby | restart |
 
 ***
- ## pg_hba.conf  
+## pg_hba.conf  
+File cấu hình này có thể thay 
