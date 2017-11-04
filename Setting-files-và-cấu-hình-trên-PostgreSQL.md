@@ -15,7 +15,7 @@ DangnoMacBook-Pro:~ bocap$
 ```  
 
 | File Setting  | Mục đích sử dụng |
-| ------------- |:----------------:|
+| ------------- |:----------------|
 | pg_hba.conf   | File cấu hình xác thực cho PostgreSQL server. Chỉ những host được cấu hình cho phép từ file này mới được phép xác thực tới server. File này cũng cấu hình phương pháp xác thực tới server. Ví dụ: trust(không xác thực password), password(plain text password), md5(xác thực bằng password được hash md5), ident(sử dụng xác thực thông qua OS user), ...|
 | pg_ident.conf | File cấu hình mapping cho OS user với PostgreSQL trong trong phương pháp xác thực |
 | postgresql.auto.conf | Được thêm vào PostgreSQL 9.4, file này có nội dung được ghi vào khi thực hiện lệnh ALTER SYSTEM để thay đổi parameters.|
