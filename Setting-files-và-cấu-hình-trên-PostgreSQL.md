@@ -5,15 +5,13 @@ Chào các bạn, chắc hẳn lúc mới đầu sử dụng PostgreSQL bạn đ
 Tới phiên bản PostgreSQL 10, PostgreSQL có những file settings như bên dưới. 
 > PostgreSQL 10 có nhiều thay đổi về file name, parameter name,... But may mắn là tên file setting thì không có thay đổi.
 
-```python
-DangnoMacBook-Pro:~ dangminhanh$ grep -e max_wal_senders -e wal_level -e archive_ $PGDATA/postgresql.conf
-wal_level = replica			# minimal, replica, or logical
-archive_mode = on		# enables archiving; off, on, or always
-archive_command = 'test ! -f /mnt/archivedir/%f && cp %p /mnt/archivedir/%f'		# command to use to archive a logfile segment
-archive_timeout = 30s		# force a logfile segment switch after this
-max_wal_senders = 10		# max number of walsender processes
-#max_standby_archive_delay = 30s	# max delay before canceling queries
-DangnoMacBook-Pro:~ dangminhanh$ 
+```
+DangnoMacBook-Pro:~ bocap$ ll $PGDATA | grep conf
+-rw-------   1 bocap  wheel   4469 Nov  1 20:42 pg_hba.conf
+-rw-------   1 bocap  wheel   1636 Sep 10 23:19 pg_ident.conf
+-rw-------   1 bocap  wheel     88 Sep 10 23:19 postgresql.auto.conf
+-rw-------   1 bocap  wheel  22321 Nov  1 20:45 postgresql.conf
+DangnoMacBook-Pro:~ bocap$ 
 ```  
 
 | File Setting  | Mục đích sử dụng |
@@ -22,3 +20,4 @@ DangnoMacBook-Pro:~ dangminhanh$
 | pg_ident.conf | File cấu hình mapping cho OS user với PostgreSQL trong trong phương pháp xác thực |
 | postgresql.auto.conf | Được thêm vào PostgreSQL 9.4, file này có nội dung được ghi vào khi thực hiện lệnh ALTER SYSTEM để thay đổi parameters.|
 | postgresql.conf | File cấu hình chính của PostgreSQL Server. |
+| recovery.conf | sử dụng khi restore dữ liệu từ basebackup hoặc dùng trong cấu hình standby |
