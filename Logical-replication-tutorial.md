@@ -11,11 +11,12 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 Để sử dụng chức năng này. Ta cần chỉnh wal_level (mức độ chi tiết của WAL) lên mức có thể decode được "replica", mỗi một cặp Publication & Subscription cần 1 wal sender processes và một slot chứa wal cho standby ta phải tăng parameters max_wal_senders, max_replication_slots lên giá trị cần thiết.  
 | Parameter | Giá trị thiết lập |   
 | --- | --- |   
-| wal_level | replica           |   
+| wal_level | replica |   
 | max_wal_senders | default + số lượng SUBSCRIPTION |   
 | max_replication_slots | default + số lượng SUBSCRIPTION |   
 
-| Command | Description |   
+| Parameter | Giá trị thiết lập |   
 | --- | --- |   
-| git status | List all new or modified files |   
-| git diff | Show file differences that haven't been staged |  
+| wal_level | replica |   
+| max_wal_senders | default + số lượng SUBSCRIPTION |   
+| max_replication_slots | default + số lượng SUBSCRIPTION |   
