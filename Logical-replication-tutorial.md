@@ -9,8 +9,8 @@ Logical Replication sử dụng WAL ở mức độ chi tiết hơn, có thể d
 Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTION. PUBLICATION hiểu đơn giản là nơi phát dữ liệu cập nhật, và SUBSCRIPTION là nơi nhận cập nhật và phản ảnh vào database phía standby.  
 ## paramters  
 Để sử dụng chức năng này. Ta cần chỉnh wal_level (mức độ chi tiết của WAL) lên mức có thể decode được "replica", mỗi một cặp Publication & Subscription cần 1 wal sender processes và một slot chứa wal cho standby ta phải tăng parameters max_wal_senders, max_replication_slots lên giá trị cần thiết.  
-| Parameter | Giá trị thiết lập |
-| --------- | ----------------- |
-| wal_level | replica           |
-| max_wal_senders | default + số lượng SUBSCRIPTION |
-| max_replication_slots | default + số lượng SUBSCRIPTION |
+| Parameter | Giá trị thiết lập |   
+| --- | --- |   
+| wal_level | replica           |   
+| max_wal_senders | default + số lượng SUBSCRIPTION |   
+| max_replication_slots | default + số lượng SUBSCRIPTION |   
