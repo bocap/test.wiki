@@ -14,3 +14,8 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 | wal_level | replica           |   
 | max_wal_senders | default + số lượng SUBSCRIPTION |   
 | max_replication_slots | default + số lượng SUBSCRIPTION |   
+
+| Command | Description |   
+| --- | --- |   
+| git status | List all new or modified files |   
+| git diff | Show file differences that haven't been staged |  
