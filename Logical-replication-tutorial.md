@@ -17,4 +17,34 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 | max_replication_slots | default + số lượng SUBSCRIPTION |   
 ## Sử dụng   
 ### Tạo PUBLICATION   
+```sql
+10000 postgres@postgres=#  create table test_logical_rep(c1 integer primary key, c2 text);
+CREATE TABLE
+10000 postgres@postgres=# insert into test_logical_rep select generate_series(1,5),random()::text;
+INSERT 0 5
+10000 postgres@postgres=# table test_logical_rep
+postgres-# ;
+ c1 |         c2         
+----+--------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.0786650250665843
+(5 rows)
+
+10000 postgres@postgres=# \h create publication
+Command:     CREATE PUBLICATION
+Description: define a new publication
+Syntax:
+CREATE PUBLICATION name
+    [ FOR TABLE [ ONLY ] table_name [ * ] [, ...]
+      | FOR ALL TABLES ]
+    [ WITH ( publication_parameter [= value] [, ... ] ) ]
+
+10000 postgres@postgres=# create publication test_first_pub for table test_logical_rep ;
+CREATE PUBLICATION
+10000 postgres@postgres=# 
+```
+   
    
