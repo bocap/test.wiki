@@ -15,8 +15,17 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 | wal_level | replica |   
 | max_wal_senders | default + số lượng SUBSCRIPTION |   
 | max_replication_slots | default + số lượng SUBSCRIPTION |   
-## Sử dụng   
-### Tạo PUBLICATION   
+## Sử dụng Logical Replication   
+1. Thiết lập parameters   
+Phía PUBLICATION Server thiết lập các tham số yêu cầu như ở trên.  
+```bash
+DangnoMacBook-Pro:postgres dangminhanh$ grep -e max_replication_slots -e max_wal_senders -e wal_level $PGDATA/postgresql.conf
+wal_level = logical			# minimal, replica, or logical
+#max_wal_senders = 10		# max number of walsender processes
+#max_replication_slots = 10	# max number of replication slots
+DangnoMacBook-Pro:postgres dangminhanh$ 
+```  
+2. Tạo PUBLICATION   
 ```sql
 10000 postgres@postgres=#  create table test_logical_rep(c1 integer primary key, c2 text);
 CREATE TABLE
@@ -46,7 +55,7 @@ CREATE PUBLICATION name
 CREATE PUBLICATION
 10000 postgres@postgres=# 
 ```
-### Tạo SUBSCRIPTION   
+3. Tạo SUBSCRIPTION   
 ```sql
 10001 dangminhanh@postgres=# create table test_logical_rep(c1 integer primary key, c2 text);
 CREATE TABLE
@@ -74,4 +83,62 @@ CREATE SUBSCRIPTION
 
 10001 dangminhanh@postgres=#  
 ```
-   
+4. Cập nhật dữ liệu phía PUBLICATION  
+```sql
+-- Insert dữ liệu phía PUBLICATION  
+10000 postgres@postgres=# insert into test_logical_rep select 6,random()::text;
+INSERT 0 1
+10000 postgres@postgres=# table  test_logical_rep;
+ c1 |         c2         
+----+--------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.0786650250665843
+  6 | 0.50799278402701
+(6 rows)
+
+10000 postgres@postgres=#  
+
+-- Xác nhận dữ liệu cập nhật phía SUBSCRIPTION   
+10001 dangminhanh@postgres=# table  test_logical_rep;
+ c1 |         c2         
+----+--------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.0786650250665843
+  6 | 0.50799278402701
+(6 rows)
+
+-- Cập nhật dữ liệu phía PUBLICATION  
+10000 postgres@postgres=# update test_logical_rep set c2 = random()::text where c1 = 6;
+UPDATE 1
+10000 postgres@postgres=# delete from test_logical_rep where c1 = 6;
+DELETE 1
+10000 postgres@postgres=# table  test_logical_rep;
+ c1 |         c2         
+----+--------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.0786650250665843
+(5 rows)
+
+-- Xác nhận thông tin cập nhật phía SUBSCRIPTION  
+10001 dangminhanh@postgres=# table  test_logical_rep;
+ c1 |         c2         
+----+--------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.0786650250665843
+(5 rows)
+```
+
+5. Cập nhật dữ liệu phía SUBSCRIPTION   
+  
