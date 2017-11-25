@@ -15,4 +15,6 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 | wal_level | replica |   
 | max_wal_senders | default + số lượng SUBSCRIPTION |   
 | max_replication_slots | default + số lượng SUBSCRIPTION |   
-## Tạo   
+## Sử dụng   
+### Tạo PUBLICATION   
+   
