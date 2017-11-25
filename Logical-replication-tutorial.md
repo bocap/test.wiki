@@ -15,15 +15,22 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 | wal_level | replica |   
 | max_wal_senders | default + số lượng SUBSCRIPTION |   
 | max_replication_slots | default + số lượng SUBSCRIPTION |   
+
+Ngoài ra, để SUBSCRIPTION có thể connect tới PUBLICATION, ta phải thiết lập authentication cho kết nối replication.
+Chú ý, không giống với streaming replication, những thiết lập bên trên chỉ cần cho phía PUBLICATION.   
 ## Sử dụng Logical Replication   
 1. Thiết lập parameters   
 Phía PUBLICATION Server thiết lập các tham số yêu cầu như ở trên.  
 ```bash
-DangnoMacBook-Pro:postgres dangminhanh$ grep -e max_replication_slots -e max_wal_senders -e wal_level $PGDATA/postgresql.conf
-wal_level = logical			# minimal, replica, or logical
-#max_wal_senders = 10		# max number of walsender processes
-#max_replication_slots = 10	# max number of replication slots
-DangnoMacBook-Pro:postgres dangminhanh$ 
+DangnoMacBook-Pro:postgres bocap$ grep -e max_replication_slots -e max_wal_senders -e wal_level $PGDATA/postgresql.conf
+wal_level = logical     # minimal, replica, or logical
+#max_wal_senders = 10   # max number of walsender processes
+#max_replication_slots = 10 # max number of replication slots
+DangnoMacBook-Pro:postgres bocap$ grep replication $PGDATA/pg_hba.conf | grep -v "#"
+local   replication     all                                     trust
+host    replication     all             127.0.0.1/32            trust
+host    replication     all             ::1/128                 trust
+DangnoMacBook-Pro:postgres bocap$ 
 ```  
 2. Tạo PUBLICATION   
 ```sql
@@ -57,9 +64,9 @@ CREATE PUBLICATION
 ```
 3. Tạo SUBSCRIPTION   
 ```sql
-10001 dangminhanh@postgres=# create table test_logical_rep(c1 integer primary key, c2 text);
+10001 bocap@postgres=# create table test_logical_rep(c1 integer primary key, c2 text);
 CREATE TABLE
-10001 dangminhanh@postgres=# \h create subscription
+10001 bocap@postgres=# \h create subscription
 Command:     CREATE SUBSCRIPTION
 Description: define a new subscription
 Syntax:
@@ -68,10 +75,10 @@ CREATE SUBSCRIPTION subscription_name
     PUBLICATION publication_name [, ...]
     [ WITH ( subscription_parameter [= value] [, ... ] ) ]
 
-10001 dangminhanh@postgres=# create subscription test_first_sub connection 'port=10000 dbname=postgres user=dangminhanh' publication test_first_pub;
+10001 bocap@postgres=# create subscription test_first_sub connection 'port=10000 dbname=postgres user=bocap' publication test_first_pub;
 NOTICE:  created replication slot "test_first_sub" on publisher
 CREATE SUBSCRIPTION
-10001 dangminhanh@postgres=# select * from test_logical_rep ;
+10001 bocap@postgres=# select * from test_logical_rep ;
  c1 |         c2         
 ----+--------------------
   1 | 0.709808008279651
@@ -81,9 +88,9 @@ CREATE SUBSCRIPTION
   5 | 0.0786650250665843
 (5 rows)
 
-10001 dangminhanh@postgres=#  
+10001 bocap@postgres=#  
 ```
-4. Cập nhật dữ liệu phía PUBLICATION  
+4. Thao tác cơ bản     
 ```sql
 -- Insert dữ liệu phía PUBLICATION  
 10000 postgres@postgres=# insert into test_logical_rep select 6,random()::text;
@@ -102,7 +109,7 @@ INSERT 0 1
 10000 postgres@postgres=#  
 
 -- Xác nhận dữ liệu cập nhật phía SUBSCRIPTION   
-10001 dangminhanh@postgres=# table  test_logical_rep;
+10001 bocap@postgres=# table  test_logical_rep;
  c1 |         c2         
 ----+--------------------
   1 | 0.709808008279651
@@ -129,7 +136,7 @@ DELETE 1
 (5 rows)
 
 -- Xác nhận thông tin cập nhật phía SUBSCRIPTION  
-10001 dangminhanh@postgres=# table  test_logical_rep;
+10001 bocap@postgres=# table  test_logical_rep;
  c1 |         c2         
 ----+--------------------
   1 | 0.709808008279651
@@ -140,5 +147,27 @@ DELETE 1
 (5 rows)
 ```
 
-5. Cập nhật dữ liệu phía SUBSCRIPTION   
-  
+5. Chú ý   
+* Câu lệnh TRUNCATE chưa support   
+```sql
+-- Truncate phía PUBLICATION   
+10000 postgres@postgres=# truncate test_logical_rep ;
+TRUNCATE TABLE
+10000 postgres@postgres=# table test_logical_rep;
+ c1 | c2 
+----+----
+(0 rows)
+
+-- Xác nhận cập nhật phía SUBSCRIPTION  
+10001 bocap@postgres=# table  test_logical_rep;
+ c1 |        c2         
+----+-------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.918787303380668
+(5 rows)
+```
+* Conflict có thể xảy ra   
+Khác với streaming replication, phía SUBSCRIPTION cũng có thể thực hiện các câu lệnh update. Thêm nữa là thao tác giữa PUBLICATION và SUBSCRIPTION là độc lập, không support cơ chế MVCC. Vậy nên dữ liệu có thể xảy ra conflict nếu thao tác xử lý trên SUBSCRIPTION không nhất quán với phía PUBLICATION. 
