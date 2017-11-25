@@ -46,5 +46,32 @@ CREATE PUBLICATION name
 CREATE PUBLICATION
 10000 postgres@postgres=# 
 ```
-   
+### Tạo SUBSCRIPTION   
+```sql
+10001 dangminhanh@postgres=# create table test_logical_rep(c1 integer primary key, c2 text);
+CREATE TABLE
+10001 dangminhanh@postgres=# \h create subscription
+Command:     CREATE SUBSCRIPTION
+Description: define a new subscription
+Syntax:
+CREATE SUBSCRIPTION subscription_name
+    CONNECTION 'conninfo'
+    PUBLICATION publication_name [, ...]
+    [ WITH ( subscription_parameter [= value] [, ... ] ) ]
+
+10001 dangminhanh@postgres=# create subscription test_first_sub connection 'port=10000 dbname=postgres user=dangminhanh' publication test_first_pub;
+NOTICE:  created replication slot "test_first_sub" on publisher
+CREATE SUBSCRIPTION
+10001 dangminhanh@postgres=# select * from test_logical_rep ;
+ c1 |         c2         
+----+--------------------
+  1 | 0.709808008279651
+  2 | 0.426817617379129
+  3 | 0.973640063311905
+  4 | 0.729786423034966
+  5 | 0.0786650250665843
+(5 rows)
+
+10001 dangminhanh@postgres=#  
+```
    
