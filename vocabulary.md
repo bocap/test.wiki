@@ -57,3 +57,5 @@ dumbfound: ngớ ngẩn, ngạc nhiên, kinh ngạc
 interdental: giữa 2 răng   
 ornamentation: đồ trang trí   
 
+
+Outdoor recreation or outdoor activity refers to leisure (free time) activities engaged in the outdoors, often in natural or semi-natural settings out of town. Examples include adventure racing, backpacking, cycling, camping, canoeing, canyoning, caving, disc golf, fishing, hiking, horseback riding, hunting, kayaking, rock climbing, running, sailing, skiing, surfing.
