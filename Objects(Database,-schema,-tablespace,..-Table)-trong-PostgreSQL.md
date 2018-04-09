@@ -1,0 +1,2 @@
+Sau khi install PostgreSQL việc đầu tiên bạn phải làm là tạo ra một database cluster để thực hiện tiếp các truy vấn (SQL) khác. Để tạo một database cluster, ta sử dụng command initdb. 
+> Database cluster được tạo tự động nếu bạn cài đặt PostgreSQL qua installer trên Windows.
