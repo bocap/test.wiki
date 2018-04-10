@@ -72,6 +72,12 @@ Time: 4941.826 ms (00:04.942)
  testdb    | postgres | UTF8     | C       | C     | 
 (4 rows)
 
+10300 postgres@postgres=# \c testdb
+You are now connected to database "testdb" as user "postgres".
+10300 postgres@testdb=# \d
+Did not find any relations.
+10300 postgres@testdb=# \c postgres 
+You are now connected to database "postgres" as user "postgres".
 10300 postgres@postgres=# DROP DATABASE testdb ;
 DROP DATABASE
 ```
@@ -125,5 +131,10 @@ Timing is on.
 (4 rows)
 
 [ ~]$ dropdb testdb
+[ ~]$
 ```
+
+## Schema
+Là đơn vị lưu trữ nằm dưới database, quản lý dữ liệu dưới dạng logic. Mặc định mỗi user 
+> Khác với Oracle, Schema của PostgreSQL không có liên quan tới database User. 
 
