@@ -72,5 +72,6 @@ Time: 4941.826 ms (00:04.942)
  testdb    | postgres | UTF8     | C       | C     | 
 (4 rows)
 ```
+> Để hiện thị thông tin của database trên psql mode, ta sử dụng meta command \l hay \l+ (chi tiết). Muốn access vào database nào đó ta sử dụng meta command "\c database".
 
 
