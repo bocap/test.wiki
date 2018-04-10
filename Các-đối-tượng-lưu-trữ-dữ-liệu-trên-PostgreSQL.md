@@ -38,7 +38,7 @@ Type "help" for help.
 
 Để tạo một database ta sử dụng câu lệnh SQL "CREATE DATABASE", hoặc lệnh createdb từ installer.
 * Tạo database từ câu lệnh SQL   
-1. Cấu trúc ngữ pháp
+1. Cú pháp
 ```
 10300 postgres@postgres=# \h CREATE DATABASE
 Command:     CREATE DATABASE
@@ -71,7 +71,59 @@ Time: 4941.826 ms (00:04.942)
            |          |          |         |       | bocap=CTc/bocap
  testdb    | postgres | UTF8     | C       | C     | 
 (4 rows)
+
+10300 postgres@postgres=# DROP DATABASE testdb ;
+DROP DATABASE
 ```
 > Để hiện thị thông tin của database trên psql mode, ta sử dụng meta command \l hay \l+ (chi tiết). Muốn access vào database nào đó ta sử dụng meta command "\c database".
 
+* Tạo database từ câu lệnh createdb
+1. Cú pháp 
+```
+$ createdb --help
+createdb creates a PostgreSQL database.
+
+Usage:
+  createdb [OPTION]... [DBNAME] [DESCRIPTION]
+
+Options:
+  -D, --tablespace=TABLESPACE  default tablespace for the database
+  -e, --echo                   show the commands being sent to the server
+  -E, --encoding=ENCODING      encoding for the database
+  -l, --locale=LOCALE          locale settings for the database
+      --lc-collate=LOCALE      LC_COLLATE setting for the database
+      --lc-ctype=LOCALE        LC_CTYPE setting for the database
+  -O, --owner=OWNER            database user to own the new database
+  -T, --template=TEMPLATE      template database to copy
+  -V, --version                output version information, then exit
+  -?, --help                   show this help, then exit
+
+Connection options:
+  -h, --host=HOSTNAME          database server host or socket directory
+  -p, --port=PORT              database server port
+  -U, --username=USERNAME      user name to connect as
+  -w, --no-password            never prompt for password
+  -W, --password               force password prompt
+  --maintenance-db=DBNAME      alternate maintenance database
+
+By default, a database with the same name as the current user is created.
+```
+2. Ví dụ
+```
+[ ~]$ createdb --template=template0 testdb
+[ ~]$ psql -l
+Timing is on.
+                           List of databases
+   Name    |  Owner   | Encoding | Collate | Ctype | Access privileges 
+-----------+----------+----------+---------+-------+-------------------
+ postgres  | bocap    | UTF8     | C       | C     | 
+ template0 | bocap    | UTF8     | C       | C     | =c/bocap         +
+           |          |          |         |       | bocap=CTc/bocap
+ template1 | bocap    | UTF8     | C       | C     | =c/bocap         +
+           |          |          |         |       | bocap=CTc/bocap
+ testdb    | postgres | UTF8     | C       | C     | 
+(4 rows)
+
+[ ~]$ dropdb testdb
+```
 
