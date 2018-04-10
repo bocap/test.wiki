@@ -146,7 +146,7 @@ Là đơn vị lưu trữ bên dưới database, quản lý dữ liệu dưới 
 Để tạo schema, ta phải truy cập vào một database nào đó rồi thực hiện lệnh "CREATE SCHEMA " để tạo.
 1. Cú pháp
 ```
-postgres=# \h CREATE SCHEMA
+10300 postgres@postgres=# \h CREATE SCHEMA
 Command:     CREATE SCHEMA
 Description: define a new schema
 Syntax:
@@ -160,7 +160,46 @@ where role_specification can be:
     user_name
   | CURRENT_USER
   | SESSION_USER
+```
+2. Ví dụ:
+```
+postgres=# \dn
+  List of schemas
+  Name  |  Owner
+--------+----------
+ public | postgres
+(1 row)
+
+postgres=# show search_path;
+   search_path
+-----------------
+ "$user", public
+(1 row)
+
+postgres=# create schema testscm;
+CREATE SCHEMA
+postgres=# create table testscm.testtbl();
+CREATE TABLE
+postgres=# \d
+Did not find any relations.
+postgres=# set search_path to testscm ;
+SET
+postgres=# \d
+          List of relations
+ Schema  |  Name   | Type  |  Owner
+---------+---------+-------+----------
+ testscm | testtbl | table | postgres
+(1 row)
+
+postgres=# \dn
+  List of schemas
+  Name   |  Owner
+---------+----------
+ public  | postgres
+ testscm | postgres
+(2 rows)
 
 postgres=#
 ```
-
+## TABLESPACE
+Là đơn vị lưu trữ dữ liệu về phương diện vật lý bên dưới database. Thông thường dữ liệu vật lý được lưu trữ tại thư mục dữ liệu (nơi ta chỉ định lúc ta tạo database cluster initdb -D). Nhưng có một phương pháp lưu trữ dữ liệu ngoài phân vùng này, nhờ sử dụng chức năng TABLESPACE. Khi tạo một TABLESPACE tức là ta đã tạo ra một vùng lưu trữ dữ liệu mới độc lập với dữ liệu bên dưới thư mục dữ liệu. Điều này giảm thiểu được disk I/O cho phân vùng thư mục dữ liệu (nếu trong các hệ thống cấu hình RAID, hay hệ thống có 1 đĩa cứng thì không có hiệu quả).
