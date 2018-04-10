@@ -12,7 +12,7 @@ Là đơn vị lưu trữ lớn nhất của một PostgreSQL database server. D
 Là đơn vị lớn sau Database cluster. Để thực hiện được câu truy vấn, bạn phải truy cập vào một database nào đó. Mặc định sau khi tạo database cluster, PostgreSQL tạo ra 3 database như bên dưới.
 
 | Tables        | Mục Đích sử dụng |
-| ------------- |:-------------:|
+| ------------- |:-------------|
 | template0      | Là template database. Không thể truy nhập và chỉnh sửa các đối tượng trong đó.|
 | template1      | Là một template database. Người dùng có thể truy nhập và chỉnh sửa các đối tượng trong đó.|
 | postgres | database mặc định của PostgreSQL khi tạo database cluster.  |
