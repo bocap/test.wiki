@@ -5,11 +5,19 @@ Giống như các RDBMS khác, bảng dữ liệu là nơi PostgreSQL thực hi�
 Như hình minh họa bên dưới ta còn thấy bảng dữ liệu nằm dưới schema và tablespace. Schema là đơn vị tập hợp các bảng (và một số objects khác) theo hình thức logic. Và tablespace là đơn vị của một tập hợp các bảng và indexes theo hình thức vật lý. Xin vui lòng chi tiết các Objects lưu trữ như bên dưới.
 
 ## Database cluster
-Là đơn vị lưu trữ lớn nhất của một PostgreSQL database server. Database cluster được tạo ra bởi câu lệnh initdb, bao gồm các files config (postgresql.conf, pg_hba.conf), ... Xin vui lòng xem chi tiết trong bài viết [Cấu trúc thư mục PostgreSQL](https://www.postgresql.vn/blog/databasecluster).
+Là đơn vị lưu trữ lớn nhất của một PostgreSQL database server. Database cluster được tạo ra bởi câu lệnh initdb, bao gồm các files config (postgresql.conf, pg_hba.conf, ...), và tất cả các đối tượng lưu trữ đều nằm trong database cluster. Xin vui lòng xem chi tiết trong bài viết [Cấu trúc thư mục PostgreSQL](https://www.postgresql.vn/blog/databasecluster).
 > Có thể cài đặt nhiều PostgreSQL database server trên một hệ điều hành, bằng cách chỉ định các port (thiết lập trong $PGDATA/postgresql.conf) khác nhau cho mỗi server.
 
 ## Database
-Là đơn vị sau Database cluster
+Là đơn vị lớn sau Database cluster. Để thực hiện được câu truy vấn, bạn phải truy cập vào một database nào đó. Mặc định sau khi tạo database cluster, PostgreSQL tạo ra 3 database như bên dưới.
+
+| Tables        | Mục Đích sử dụng |
+| ------------- |:-------------:|
+| template0      | Là template database. Không thể truy nhập và chỉnh sửa các đối tượng trong đó.|
+| template1      | Là một template database. Người dùng có thể truy nhập và chỉnh sửa các đối tượng trong đó.|
+| postgres | database mặc định của PostgreSQL khi tạo database cluster.  |
+
+> PostgreSQL cũng như các RDBMS khác, để truy nhập một database. Ta cần thông tin: tên database, tên user, password(ở chứng thực trust thì bạn không cần), số port (cho từng database cluster), hostname or IP address.
 
 
 
