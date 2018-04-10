@@ -136,7 +136,9 @@ Timing is on.
 ```
 
 ## Schema
-Là đơn vị lưu trữ nằm dưới database, quản lý dữ liệu dưới dạng logic. Mặc định trong mỗi database có một schema cho người sử dụng, đó là schema public. Ta có thể tạo schema bằng câu lệnh "CREATE SCHEMA ". Đặc điểm của 1 schema như bên dưới.
+Là đơn vị lưu trữ bên dưới database, quản lý dữ liệu dưới dạng logic. Mặc định trong mỗi database có một schema cho người sử dụng, đó là schema public. Ta có thể tạo schema bằng câu lệnh "CREATE SCHEMA ". Đặc điểm của 1 schema như bên dưới.
 * Có thể sử dụng tên trùng với schema ở database khác but không trùng tên trên cùng database.  
+* schema có thể chứa các đối tượng như bảng dữ liệu, index, sequence, ...
+* để truy cập schema ta có thể thêm tên schema vào phía trước đối tượng muốn truy cập hoặc sử dụng tham số search_path để thay đổi schema truy cập hiện tại.
 > Khác với Oracle, Schema của PostgreSQL không có liên quan tới database User. 
 
