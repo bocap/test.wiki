@@ -135,6 +135,6 @@ Timing is on.
 ```
 
 ## Schema
-Là đơn vị lưu trữ nằm dưới database, quản lý dữ liệu dưới dạng logic. Mặc định mỗi user 
+Là đơn vị lưu trữ nằm dưới database, quản lý dữ liệu dưới dạng logic. Mặc định trong mỗi database có một schema cho người sử dụng, đó là schema public.
 > Khác với Oracle, Schema của PostgreSQL không có liên quan tới database User. 
 
