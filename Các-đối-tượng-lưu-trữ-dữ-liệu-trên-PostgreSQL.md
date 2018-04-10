@@ -138,7 +138,29 @@ Timing is on.
 ## Schema
 Là đơn vị lưu trữ bên dưới database, quản lý dữ liệu dưới dạng logic. Mặc định trong mỗi database có một schema cho người sử dụng, đó là schema public. Ta có thể tạo schema bằng câu lệnh "CREATE SCHEMA ". Đặc điểm của 1 schema như bên dưới.
 * Có thể sử dụng tên trùng với schema ở database khác but không trùng tên trên cùng database.  
-* schema có thể chứa các đối tượng như bảng dữ liệu, index, sequence, ...
+* Ngoài TABLESPACE và user ra, schema có thể chứa hầu hết các đối tượng còn lại (như table, index, sequence, constraint...)
 * để truy cập schema ta có thể thêm tên schema vào phía trước đối tượng muốn truy cập hoặc sử dụng tham số search_path để thay đổi schema truy cập hiện tại.
+* Schema có thể sử dụng với các mục đích như tăng cường security, quản lý dữ liệu dễ dàng hơn.
 > Khác với Oracle, Schema của PostgreSQL không có liên quan tới database User. 
+
+Để tạo schema, ta phải truy cập vào một database nào đó rồi thực hiện lệnh "CREATE SCHEMA " để tạo.
+1. Cú pháp
+```
+postgres=# \h CREATE SCHEMA
+Command:     CREATE SCHEMA
+Description: define a new schema
+Syntax:
+CREATE SCHEMA schema_name [ AUTHORIZATION role_specification ] [ schema_element [ ... ] ]
+CREATE SCHEMA AUTHORIZATION role_specification [ schema_element [ ... ] ]
+CREATE SCHEMA IF NOT EXISTS schema_name [ AUTHORIZATION role_specification ]
+CREATE SCHEMA IF NOT EXISTS AUTHORIZATION role_specification
+
+where role_specification can be:
+
+    user_name
+  | CURRENT_USER
+  | SESSION_USER
+
+postgres=#
+```
 
