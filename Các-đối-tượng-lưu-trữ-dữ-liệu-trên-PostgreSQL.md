@@ -13,11 +13,34 @@ Là đơn vị lớn sau Database cluster. Để thực hiện được câu tru
 
 | Tables        | Mục Đích sử dụng |
 | ------------- |:-------------|
-| template0      | Là template database. Không thể truy nhập và chỉnh sửa các đối tượng trong đó.|
-| template1      | Là một template database. Người dùng có thể truy nhập và chỉnh sửa các đối tượng trong đó.|
-| postgres | database mặc định của PostgreSQL khi tạo database cluster.  |
+| template0      | Là template database. Không thể truy nhập và chỉnh sửa các đối tượng trong đó. Người dùng có thể tạo database mới dựa trên template0 này bằng cách chỉ định TEMPLATE trong câu lệnh "CREATE DATABASE" |
+| template1      | Là một template database. Người dùng có thể truy nhập và chỉnh sửa các đối tượng trong đó. Khi thực hiện câu lệnh "CREATE DATABASE", PostgreSQL sẽ copy template1 này để tạo database mới. |
+| postgres | database mặc định của PostgreSQL khi tạo database cluster. |
 
 > PostgreSQL cũng như các RDBMS khác, để truy nhập một database. Ta cần thông tin: tên database, tên user, password(ở chứng thực trust thì bạn không cần), số port (cho từng database cluster), hostname or IP address.
 
+Để tạo một database ta sử dụng câu lệnh SQL "CREATE DATABASE", hoặc lệnh createdb từ installer.
+* Tạo database từ câu lệnh SQL   
+** Cấu trúc ngữ pháp
+```
+9605 postgres@postgres=# \h CREATE DATABASE
+Command:     CREATE DATABASE
+Description: create a new database
+Syntax:
+CREATE DATABASE name
+    [ [ WITH ] [ OWNER [=] user_name ]
+           [ TEMPLATE [=] template ]
+           [ ENCODING [=] encoding ]
+           [ LC_COLLATE [=] lc_collate ]
+           [ LC_CTYPE [=] lc_ctype ]
+           [ TABLESPACE [=] tablespace_name ]
+           [ ALLOW_CONNECTIONS [=] allowconn ]
+           [ CONNECTION LIMIT [=] connlimit ]
+           [ IS_TEMPLATE [=] istemplate ] ]
+```
+** Ví dụ
+```
+
+```
 
 
