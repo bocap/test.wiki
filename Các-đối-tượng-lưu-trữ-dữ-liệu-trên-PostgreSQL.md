@@ -11,6 +11,23 @@ Là đơn vị lưu trữ lớn nhất của một PostgreSQL database server. D
 ## Database
 Là đơn vị lớn sau Database cluster. Để thực hiện được câu truy vấn, bạn phải truy cập vào một database nào đó. Mặc định sau khi tạo database cluster, PostgreSQL tạo ra 3 database như bên dưới.
 
+```
+$ psql
+Timing is on.
+psql (10.3)
+Type "help" for help.
+
+10300 postgres@postgres=# \l
+                         List of databases
+   Name    | Owner | Encoding | Collate | Ctype | Access privileges 
+-----------+-------+----------+---------+-------+-------------------
+ postgres  | bocap | UTF8     | C       | C     | 
+ template0 | bocap | UTF8     | C       | C     | =c/bocap         +
+           |       |          |         |       | bocap=CTc/bocap
+ template1 | bocap | UTF8     | C       | C     | =c/bocap         +
+           |       |          |         |       | bocap=CTc/bocap
+(3 rows)
+```
 | Tables        | Mục Đích sử dụng |
 | ------------- |:-------------|
 | template0      | Là template database. Không thể truy nhập và chỉnh sửa các đối tượng trong đó. Người dùng có thể tạo database mới dựa trên template0 này bằng cách chỉ định TEMPLATE trong câu lệnh "CREATE DATABASE" |
@@ -21,9 +38,9 @@ Là đơn vị lớn sau Database cluster. Để thực hiện được câu tru
 
 Để tạo một database ta sử dụng câu lệnh SQL "CREATE DATABASE", hoặc lệnh createdb từ installer.
 * Tạo database từ câu lệnh SQL   
-** Cấu trúc ngữ pháp
+1. Cấu trúc ngữ pháp
 ```
-9605 postgres@postgres=# \h CREATE DATABASE
+10300 postgres@postgres=# \h CREATE DATABASE
 Command:     CREATE DATABASE
 Description: create a new database
 Syntax:
@@ -38,9 +55,22 @@ CREATE DATABASE name
            [ CONNECTION LIMIT [=] connlimit ]
            [ IS_TEMPLATE [=] istemplate ] ]
 ```
-** Ví dụ
+2. Ví dụ
 ```
-
+10300 postgres@postgres=# CREATE DATABASE test TEMPLATE template0;
+CREATE DATABASE
+Time: 4941.826 ms (00:04.942)
+10300 postgres@postgres=# \l
+                           List of databases
+   Name    |  Owner   | Encoding | Collate | Ctype | Access privileges 
+-----------+----------+----------+---------+-------+-------------------
+ postgres  | bocap    | UTF8     | C       | C     | 
+ template0 | bocap    | UTF8     | C       | C     | =c/bocap         +
+           |          |          |         |       | bocap=CTc/bocap
+ template1 | bocap    | UTF8     | C       | C     | =c/bocap         +
+           |          |          |         |       | bocap=CTc/bocap
+ testdb    | postgres | UTF8     | C       | C     | 
+(4 rows)
 ```
 
 
