@@ -3,7 +3,7 @@ Sau khi install PostgreSQL việc đầu tiên bạn phải làm là tạo ra m�
 # Khái quát về các Objects lưu trữ trên PostgreSQL
 Giống như các RDBMS khác, bảng dữ liệu là nơi PostgreSQL thực hiện lưu trữ dữ liệu. Bảng dữ liệu được lưu trữ trong đơn vị lớn hơn là database, các database nằm bên dưới đơn vị lớn nhất của PostgreSQL là database cluster.
 Như hình minh họa bên dưới ta còn thấy bảng dữ liệu nằm dưới schema và tablespace. Schema là đơn vị tập hợp các bảng (và một số objects khác) theo hình thức logic. Và tablespace là đơn vị của một tập hợp các bảng và indexes theo hình thức vật lý. Xin vui lòng chi tiết các Objects lưu trữ như bên dưới.
-
+![Các đối tương lưu trữ trong PostgreSQL](https://www.postgresql.vn/blog/images/data_objects.jpg)
 ## Database cluster
 Là đơn vị lưu trữ lớn nhất của một PostgreSQL database server. Database cluster được tạo ra bởi câu lệnh initdb, bao gồm các files config (postgresql.conf, pg_hba.conf, ...), và tất cả các đối tượng lưu trữ đều nằm trong database cluster. Xin vui lòng xem chi tiết trong bài viết [Cấu trúc thư mục PostgreSQL](https://www.postgresql.vn/blog/databasecluster).
 > Có thể cài đặt nhiều PostgreSQL database server trên một hệ điều hành, bằng cách chỉ định các port (thiết lập trong $PGDATA/postgresql.conf) khác nhau cho mỗi server.
