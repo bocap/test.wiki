@@ -36,7 +36,8 @@ Type "help" for help.
 
 > PostgreSQL cũng như các RDBMS khác, để truy nhập một database. Ta cần thông tin: tên database, tên user, password(ở chứng thực trust thì bạn không cần), số port (cho từng database cluster), hostname or IP address.
 
-Để tạo một database ta sử dụng câu lệnh SQL "CREATE DATABASE", hoặc lệnh createdb từ installer.
+Để tạo một database ta sử dụng câu lệnh SQL "CREATE DATABASE", hoặc sử dụng createdb từ installer.
+> Khác với Oracle, PostgreSQL mặc định đối tượng câu lệnh SQL là chữ thường. Nếu muốn chữ in hoa vui lòng viết đối tượng trong dấu "".
 * Tạo database từ câu lệnh SQL   
 1. Cú pháp
 ```
@@ -135,6 +136,7 @@ Timing is on.
 ```
 
 ## Schema
-Là đơn vị lưu trữ nằm dưới database, quản lý dữ liệu dưới dạng logic. Mặc định trong mỗi database có một schema cho người sử dụng, đó là schema public.
+Là đơn vị lưu trữ nằm dưới database, quản lý dữ liệu dưới dạng logic. Mặc định trong mỗi database có một schema cho người sử dụng, đó là schema public. Ta có thể tạo schema bằng câu lệnh "CREATE SCHEMA ". Đặc điểm của 1 schema như bên dưới.
+* Có thể sử dụng tên trùng với schema ở database khác but không trùng tên trên cùng database.  
 > Khác với Oracle, Schema của PostgreSQL không có liên quan tới database User. 
 
