@@ -4,14 +4,14 @@ PostgreSQL JDBC là một Opensource driver phổ biến dùng để kết nối
 # PostgreSQL JDBC
 ## Cộng đồng và cách phát triển PostgreSQL JDBC 
 Hơi khác với PostgreSQL là sử dụng mailing list, PostgreSQL JDBC phát triển hầu hết dựa vào các tính năng của github như pull request, tạo Issues,..
-* Link github của PostgreSQL JDBC: [https://github.com/pgjdbc/pgjdbc](https://github.com/pgjdbc/pgjdbc) 
-  Bạn có thể thông báo bugs, gửi patch trực tiếp bằng cách tạo issues hoặc create pull request.  
+* Link github của PostgreSQL JDBC: [https://github.com/pgjdbc/pgjdbc](https://github.com/pgjdbc/pgjdbc)   
+  Bạn có thể thông báo bugs, gửi patch trực tiếp bằng cách tạo issues hoặc create pull request.    
   Bạn cũng có thể tham gia [mailing list pgsql-jdbc](https://www.postgresql.org/list/), rồi gửi patch hay thông báo bugs lên mailing list.  
-* Website chính thức của PostgreSQL JDBC: [https://jdbc.postgresql.org/](https://jdbc.postgresql.org/)
+* Website chính thức của PostgreSQL JDBC: [https://jdbc.postgresql.org/](https://jdbc.postgresql.org/)    
   Từ website này, bạn có thể download, tham gia mailing list, và cập nhật thông tin mới nhất về PostgreSQL JDBC Driver.
-* Download: [https://jdbc.postgresql.org/download.html](https://jdbc.postgresql.org/download.html)
+* Download: [https://jdbc.postgresql.org/download.html](https://jdbc.postgresql.org/download.html)    
   Community khuyến cáo bạn nên sử dụng phiên bản PostgreSQL JDBC Driver mới nhất. PostgreSQL JDBC Driver support các phiên bản PostgreSQL lớn hơn 8.2 và thích ứng với tất cả các phiên bản này. Tùy thuộc vào JRE (Java Runtime Environment) bạn sử dụng mà download các phiên bản Driver phù hợp. JDBC 4.0 cho JRE 6, JDBC 4.1 cho JRE 7, JDBC 4.2 cho JRE lớn hơn 8.  
-* Tài liệu: [https://jdbc.postgresql.org/documentation/head/index.html](https://jdbc.postgresql.org/documentation/head/index.html)
+* Tài liệu: [https://jdbc.postgresql.org/documentation/head/index.html](https://jdbc.postgresql.org/documentation/head/index.html)    
   Có thể sử dụng nhiều parameters của JDBC bằng cách chỉ định trong URL khi kết nối tới PostgreSQL. Bạn nên tìm hiểu trước   [các paramters của PostgreSQL JDBC](https://jdbc.postgresql.org/documentation/head/connect.html) trước khi sử dụng, để có hiệu năng tốt nhất cho hệ thống của bạn.   
 
 Dưới đây là một tutorial ngắn về cách sử dụng PostgreSQL JDBC Driver.
@@ -24,11 +24,11 @@ Dưới đây là một tutorial ngắn về cách sử dụng PostgreSQL JDBC D
 
 2. Tạo java program 
   Tạo source file java như bên dưới.   
-  Program này đơn giản thực hiện các thao tác như bên dưới.   
-    1. Truy nhập vào PostgreSQL Server tại localhost với các thông số kết nối mặc định như bên dưới.  
-    2. Tạo một bảng dữ liệu tạm thời với tên gọi testpg_db, với 5 record khởi tạo.
-    3. Xem PostgreSQL lưu trữ bảng dữ liệu này với oid như thế nào từ system catalog pg_class.
-    4. Truy xuất dữ liệu từ bảng và in ra std out.
+  Program này đơn giản thực hiện các thao tác như bên dưới.      
+    2.1. Truy nhập vào PostgreSQL Server tại localhost với các thông số kết nối mặc định như bên dưới.  
+    2.2. Tạo một bảng dữ liệu tạm thời với tên gọi testpg_db, với 5 record khởi tạo.
+    2.3. Xem PostgreSQL lưu trữ bảng dữ liệu này với oid như thế nào từ system catalog pg_class.
+    2.4. Truy xuất dữ liệu từ bảng và in ra std out.
 
 ```java
 import java.sql.*;
