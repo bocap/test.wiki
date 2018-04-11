@@ -1,3 +1,5 @@
+PostgreSQL JDBC là một driver phổ biến dùng để kết nối tới PostgreSQL. Khác với các driver khác như psqlODBC, PHP, python của PostgreSQL. JDBC sử dụng protocol mở rộng ()
+
 ```java
 import java.sql.*;
 
