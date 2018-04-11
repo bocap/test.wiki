@@ -1,18 +1,16 @@
 ```java
 import java.sql.*;
 
-
 public class testpg {
 
 	public static void main(String[] args) throws SQLException {
 		
-		// Connection info
 		String host="localhost";
 		String port="9605";
 		String dbname="testdb";
 		String user="postgres";
 		String pass="postgres";
-		String dburl = "jdbc:postgresql://"+host+":"+port+"/"+dbname+"?loggerLevel=TRACE";
+		String dburl = "jdbc:postgresql://"+host+":"+port+"/"+dbname+"?loggerLevel=OFF";
 		Connection conn = null;
 		Statement stmt = null;
 		PreparedStatement pstmt = null;
@@ -25,14 +23,14 @@ public class testpg {
 			pstmt = conn.prepareStatement("select oid,relname from pg_class where relname = ?;");
 			
 			stmt = conn.createStatement();
-			stmt.executeQuery("drop table if exists testpg_db;");
-			stmt.executeQuery("create table testpg_db as select generate_series(1,5) as id;");
+			stmt.executeUpdate("drop table if exists testpg_db;");
+			stmt.executeUpdate("create temp table testpg_db as select generate_series(1,5) as id;");
 			
 			// test prepareStatement
 			pstmt.setString(1,"testpg_db");
 			ret = pstmt.executeQuery();
 			while(ret.next()){
-				System.out.println("oid: "+ret.getInt("oid") + "relation name: "+ret.getString("relname"));
+				System.out.println("relation name: "+ret.getString("relname") + ", oid: "+ret.getInt("oid"));
 			}
 			ret.close();
 			
@@ -61,4 +59,23 @@ public class testpg {
 		}
 	}
 }
+```
+```
+>ls
+postgresql-42.2.1.jar  testpg.java
+
+>set CLASSPATH=;.\postgresql-42.2.1.jar
+
+>javac testpg.java
+
+>java testpg
+relation name: testpg_db, oid: 242713
+value: 1
+value: 2
+value: 3
+value: 4
+value: 5
+done.
+
+D:\temp\tmp\testjava>
 ```
