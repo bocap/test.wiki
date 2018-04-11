@@ -26,7 +26,9 @@ Dưới đây là một tutorial ngắn về cách sử dụng PostgreSQL JDBC D
   Tạo source file java như bên dưới.   
   Program này đơn giản thực hiện các thao tác như bên dưới.   
   * Truy nhập vào PostgreSQL Server tại localhost với các thông số kết nối mặc định như bên dưới.  
-  * 
+  * Tạo một bảng dữ liệu tạm thời với tên gọi testpg_db, với 5 record khởi tạo.
+  * Xem PostgreSQL lưu trữ bảng dữ liệu này với oid như thế nào từ system catalog pg_class.
+  * Truy xuất dữ liệu từ bảng và in ra std out.
 
 ```java
 import java.sql.*;
@@ -90,14 +92,20 @@ public class testpg {
 	}
 }
 ```
+3. Thiết lập biến môi trường CLASSPATH
 ```
 >ls
 postgresql-42.2.1.jar  testpg.java
 
->set CLASSPATH=;.\postgresql-42.2.1.jar
+>set CLASSPATH=.;.\postgresql-42.2.1.jar
+```
 
+4. Biên dịch chương trình
+```
 >javac testpg.java
-
+```
+5. Chạy chương trình
+```
 >java testpg
 relation name: testpg_db, oid: 242713
 value: 1
@@ -107,5 +115,5 @@ value: 4
 value: 5
 done.
 
-D:\temp\tmp\testjava>
+>
 ```
