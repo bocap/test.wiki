@@ -5,7 +5,28 @@ PostgreSQL JDBC là một Opensource driver phổ biến dùng để kết nối
 ## Cộng đồng và cách phát triển PostgreSQL JDBC 
 Hơi khác với PostgreSQL là sử dụng mailing list, PostgreSQL JDBC phát triển hầu hết dựa vào các tính năng của github như pull request, tạo Issues,..
 * Link github của PostgreSQL JDBC: [https://github.com/pgjdbc/pgjdbc](https://github.com/pgjdbc/pgjdbc) 
-* 
+  Bạn có thể thông báo bugs, gửi patch trực tiếp bằng cách tạo issues hoặc create pull request.  
+  Bạn cũng có thể tham gia [mailing list pgsql-jdbc](https://www.postgresql.org/list/)mailing list pgsql-jdbc, rồi gửi patch hay thông báo bugs lên mailing list.  
+* Website chính thức của PostgreSQL JDBC: [https://jdbc.postgresql.org/](https://jdbc.postgresql.org/)
+  Từ website này, bạn có thể download, tham gia mailing list, và cập nhật thông tin mới nhất về PostgreSQL JDBC Driver.
+* Download: [https://jdbc.postgresql.org/download.html](https://jdbc.postgresql.org/download.html)
+  Community khuyến cáo bạn nên sử dụng phiên bản PostgreSQL JDBC Driver mới nhất. PostgreSQL JDBC Driver support các phiên bản PostgreSQL lớn hơn 8.2 và thích ứng với tất cả các phiên bản này. Tùy thuộc vào JRE (Java Runtime Environment) bạn sử dụng mà download các phiên bản Driver phù hợp. JDBC 4.0 cho JRE 6, JDBC 4.1 cho JRE 7, JDBC 4.2 cho JRE lớn hơn 8.  
+* Tài liệu: [https://jdbc.postgresql.org/documentation/head/index.html](https://jdbc.postgresql.org/documentation/head/index.html)
+  Có thể sử dụng nhiều parameters của JDBC bằng cách chỉ định trong URL khi kết nối tới PostgreSQL. Bạn nên tìm hiểu trước   [các paramters của PostgreSQL JDBC](https://jdbc.postgresql.org/documentation/head/connect.html) trước khi sử dụng, để có hiệu năng tốt nhất cho hệ thống của bạn.   
+
+Dưới đây là một tutorial ngắn về cách sử dụng PostgreSQL JDBC Driver.
+0. Chuẩn bị JDK
+  Nếu môi trường của bạn chưa cài đặt JDK, có để download tại: [http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html](http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html)   
+  Môi trường OS mình sử dụng phiên bản JDK 8.
+1. Download PostgreSQL JDBC Driver
+  Download PostgreSQL JDBC Driver phiên bản mới nhất từ: [https://jdbc.postgresql.org/download.html](https://jdbc.postgresql.org/download.html).   
+  Ở đây mình sử dụng [phiên bản 42.2.2 JDBC 42](https://jdbc.postgresql.org/download/postgresql-42.2.2.jar)
+
+2. Tạo java program 
+  Tạo source file java như bên dưới.   
+  Program này đơn giản thực hiện các thao tác như bên dưới.   
+  * Truy nhập vào PostgreSQL Server tại localhost với các thông số kết nối mặc định như bên dưới.  
+  * 
 
 ```java
 import java.sql.*;
@@ -15,8 +36,8 @@ public class testpg {
 	public static void main(String[] args) throws SQLException {
 		
 		String host="localhost";
-		String port="9605";
-		String dbname="testdb";
+		String port="5432";
+		String dbname="postgres";
 		String user="postgres";
 		String pass="postgres";
 		String dburl = "jdbc:postgresql://"+host+":"+port+"/"+dbname+"?loggerLevel=OFF";
