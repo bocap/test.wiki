@@ -25,10 +25,10 @@ Dưới đây là một tutorial ngắn về cách sử dụng PostgreSQL JDBC D
 2. Tạo java program 
   Tạo source file java như bên dưới.   
   Program này đơn giản thực hiện các thao tác như bên dưới.   
-  * Truy nhập vào PostgreSQL Server tại localhost với các thông số kết nối mặc định như bên dưới.  
-  * Tạo một bảng dữ liệu tạm thời với tên gọi testpg_db, với 5 record khởi tạo.
-  * Xem PostgreSQL lưu trữ bảng dữ liệu này với oid như thế nào từ system catalog pg_class.
-  * Truy xuất dữ liệu từ bảng và in ra std out.
+    1. Truy nhập vào PostgreSQL Server tại localhost với các thông số kết nối mặc định như bên dưới.  
+    2. Tạo một bảng dữ liệu tạm thời với tên gọi testpg_db, với 5 record khởi tạo.
+    3. Xem PostgreSQL lưu trữ bảng dữ liệu này với oid như thế nào từ system catalog pg_class.
+    4. Truy xuất dữ liệu từ bảng và in ra std out.
 
 ```java
 import java.sql.*;
