@@ -6,7 +6,7 @@ PostgreSQL JDBC là một Opensource driver phổ biến dùng để kết nối
 Hơi khác với PostgreSQL là sử dụng mailing list, PostgreSQL JDBC phát triển hầu hết dựa vào các tính năng của github như pull request, tạo Issues,..
 * Link github của PostgreSQL JDBC: [https://github.com/pgjdbc/pgjdbc](https://github.com/pgjdbc/pgjdbc) 
   Bạn có thể thông báo bugs, gửi patch trực tiếp bằng cách tạo issues hoặc create pull request.  
-  Bạn cũng có thể tham gia [mailing list pgsql-jdbc](https://www.postgresql.org/list/)mailing list pgsql-jdbc, rồi gửi patch hay thông báo bugs lên mailing list.  
+  Bạn cũng có thể tham gia [mailing list pgsql-jdbc](https://www.postgresql.org/list/), rồi gửi patch hay thông báo bugs lên mailing list.  
 * Website chính thức của PostgreSQL JDBC: [https://jdbc.postgresql.org/](https://jdbc.postgresql.org/)
   Từ website này, bạn có thể download, tham gia mailing list, và cập nhật thông tin mới nhất về PostgreSQL JDBC Driver.
 * Download: [https://jdbc.postgresql.org/download.html](https://jdbc.postgresql.org/download.html)
