@@ -163,35 +163,35 @@ where role_specification can be:
 ```
 2. Ví dụ:
 ```
-postgres=# \dn
+10300 postgres@postgres=# \dn
   List of schemas
   Name  |  Owner
 --------+----------
  public | postgres
 (1 row)
 
-postgres=# show search_path;
+10300 postgres@postgres=# show search_path;
    search_path
 -----------------
  "$user", public
 (1 row)
 
-postgres=# create schema testscm;
+10300 postgres@postgres=# create schema testscm;
 CREATE SCHEMA
-postgres=# create table testscm.testtbl();
+10300 postgres@postgres=# create table testscm.testtbl();
 CREATE TABLE
-postgres=# \d
+10300 postgres@postgres=# \d
 Did not find any relations.
-postgres=# set search_path to testscm ;
+10300 postgres@postgres=# set search_path to testscm ;
 SET
-postgres=# \d
+10300 postgres@postgres=# \d
           List of relations
  Schema  |  Name   | Type  |  Owner
 ---------+---------+-------+----------
  testscm | testtbl | table | postgres
 (1 row)
 
-postgres=# \dn
+10300 postgres@postgres=# \dn
   List of schemas
   Name   |  Owner
 ---------+----------
@@ -199,7 +199,72 @@ postgres=# \dn
  testscm | postgres
 (2 rows)
 
-postgres=#
+10300 postgres@postgres=#
 ```
 ## TABLESPACE
 Là đơn vị lưu trữ dữ liệu về phương diện vật lý bên dưới database. Thông thường dữ liệu vật lý được lưu trữ tại thư mục dữ liệu (nơi ta chỉ định lúc ta tạo database cluster initdb -D). Nhưng có một phương pháp lưu trữ dữ liệu ngoài phân vùng này, nhờ sử dụng chức năng TABLESPACE. Khi tạo một TABLESPACE tức là ta đã tạo ra một vùng lưu trữ dữ liệu mới độc lập với dữ liệu bên dưới thư mục dữ liệu. Điều này giảm thiểu được disk I/O cho phân vùng thư mục dữ liệu (nếu trong các hệ thống cấu hình RAID, hay hệ thống có 1 đĩa cứng thì không có hiệu quả).
+1. Cú pháp
+```
+10300 postgres@postgres=# \h create tablespace
+Command:     CREATE TABLESPACE
+Description: define a new tablespace
+Syntax:
+CREATE TABLESPACE tablespace_name
+    [ OWNER { new_owner | CURRENT_USER | SESSION_USER } ]
+    LOCATION 'directory'
+    [ WITH ( tablespace_option = value [, ... ] ) ]
+
+10300 postgres@postgres=#
+```
+
+2. Ví dụ
+```
+10300 postgres@postgres=# \! mkdir /tmp/testtablespace
+10300 postgres@postgres=# create tablespace testtps location '/tmp/testtablespace';
+CREATE TABLESPACE
+10300 postgres@postgres=# \! ls -l /tmp/testtablespace/*
+total 0
+10300 postgres@postgres=# set default_tablespace to testtps;
+SET
+10300 postgres@postgres=# create table testtbl as select generate_series(1,10) as id;
+SELECT 10
+10300 postgres@postgres=# checkpoint;
+CHECKPOINT
+10300 postgres@postgres=# \! ls -l /tmp/testtablespace/*
+total 0
+drwx------. 2 postgres postgres 18 Apr 15 13:59 13211
+10300 postgres@postgres=# \! ls -l /tmp/testtablespace/*/*
+total 8
+-rw-------. 1 postgres postgres 8192 Apr 15 13:59 16389
+10300 postgres@postgres=# \! ls -l $PGDATA/
+total 64
+drwx------. 5 postgres postgres    38 Apr 10 21:35 base
+-rw-------. 1 postgres postgres    30 Apr 15 00:00 current_logfiles
+drwx------. 2 postgres postgres  4096 Apr 10 21:37 global
+drwx------. 2 postgres postgres  4096 Apr 15 00:00 log
+drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_commit_ts
+drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_dynshmem
+-rw-------. 1 postgres postgres  4513 Apr 10 21:35 pg_hba.conf
+-rw-------. 1 postgres postgres  1636 Apr 10 21:35 pg_ident.conf
+drwx------. 4 postgres postgres    65 Apr 15 13:59 pg_logical
+drwx------. 4 postgres postgres    34 Apr 10 21:35 pg_multixact
+drwx------. 2 postgres postgres    17 Apr 10 21:37 pg_notify
+drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_replslot
+drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_serial
+drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_snapshots
+drwx------. 2 postgres postgres     6 Apr 10 21:37 pg_stat
+drwx------. 2 postgres postgres    60 Apr 15 13:59 pg_stat_tmp
+drwx------. 2 postgres postgres    17 Apr 10 21:35 pg_subtrans
+drwx------. 2 postgres postgres    18 Apr 15 13:58 pg_tblspc
+drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_twophase
+-rw-------. 1 postgres postgres     3 Apr 10 21:35 PG_VERSION
+drwx------. 3 postgres postgres    58 Apr 10 21:35 pg_wal
+drwx------. 2 postgres postgres    17 Apr 10 21:35 pg_xact
+-rw-------. 1 postgres postgres    88 Apr 10 21:35 postgresql.auto.conf
+-rw-------. 1 postgres postgres 22712 Apr 10 21:36 postgresql.conf
+-rw-------. 1 postgres postgres    37 Apr 10 21:37 postmaster.opts
+-rw-------. 1 postgres postgres    96 Apr 10 21:37 postmaster.pid
+10300 postgres@postgres=# \! ls -l $PGDATA/pg_tblspc/*
+lrwxrwxrwx. 1 postgres postgres 19 Apr 15 13:58 /usr/local/pgsql/pg1000/data/pg_tblspc/16388 -> /tmp/testtablespace
+10300 postgres@postgres=#
+```
