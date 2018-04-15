@@ -236,35 +236,18 @@ drwx------. 2 postgres postgres 18 Apr 15 13:59 13211
 10300 postgres@postgres=# \! ls -l /tmp/testtablespace/*/*
 total 8
 -rw-------. 1 postgres postgres 8192 Apr 15 13:59 16389
-10300 postgres@postgres=# \! ls -l $PGDATA/
-total 64
-drwx------. 5 postgres postgres    38 Apr 10 21:35 base
--rw-------. 1 postgres postgres    30 Apr 15 00:00 current_logfiles
-drwx------. 2 postgres postgres  4096 Apr 10 21:37 global
-drwx------. 2 postgres postgres  4096 Apr 15 00:00 log
-drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_commit_ts
-drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_dynshmem
--rw-------. 1 postgres postgres  4513 Apr 10 21:35 pg_hba.conf
--rw-------. 1 postgres postgres  1636 Apr 10 21:35 pg_ident.conf
-drwx------. 4 postgres postgres    65 Apr 15 13:59 pg_logical
-drwx------. 4 postgres postgres    34 Apr 10 21:35 pg_multixact
-drwx------. 2 postgres postgres    17 Apr 10 21:37 pg_notify
-drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_replslot
-drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_serial
-drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_snapshots
-drwx------. 2 postgres postgres     6 Apr 10 21:37 pg_stat
-drwx------. 2 postgres postgres    60 Apr 15 13:59 pg_stat_tmp
-drwx------. 2 postgres postgres    17 Apr 10 21:35 pg_subtrans
-drwx------. 2 postgres postgres    18 Apr 15 13:58 pg_tblspc
-drwx------. 2 postgres postgres     6 Apr 10 21:35 pg_twophase
--rw-------. 1 postgres postgres     3 Apr 10 21:35 PG_VERSION
-drwx------. 3 postgres postgres    58 Apr 10 21:35 pg_wal
-drwx------. 2 postgres postgres    17 Apr 10 21:35 pg_xact
--rw-------. 1 postgres postgres    88 Apr 10 21:35 postgresql.auto.conf
--rw-------. 1 postgres postgres 22712 Apr 10 21:36 postgresql.conf
--rw-------. 1 postgres postgres    37 Apr 10 21:37 postmaster.opts
--rw-------. 1 postgres postgres    96 Apr 10 21:37 postmaster.pid
-10300 postgres@postgres=# \! ls -l $PGDATA/pg_tblspc/*
+10300 postgres@postgres=# select oid,* from pg_tablespace;
+  oid  |  spcname   | spcowner | spcacl | spcoptions
+-------+------------+----------+--------+------------
+  1663 | pg_default |       10 |        |
+  1664 | pg_global  |       10 |        |
+ 16388 | testtps    |       10 |        |
+(3 rows)
+
+10300 postgres@postgres=# \! ls -l $PGDATA/pg_tblspc/16388
 lrwxrwxrwx. 1 postgres postgres 19 Apr 15 13:58 /usr/local/pgsql/pg1000/data/pg_tblspc/16388 -> /tmp/testtablespace
 10300 postgres@postgres=#
 ```
+> PostgreSQL tạo một symblic link có tên là oid (Object ID) của tablespace vừa được tạo ở bên dưới pg_tblspc của database cluster. Trỏ tới vùng dữ liệu được chỉ định (LOCATION) trong lúc tạo tablespace.    
+> Để chuyển đổi qua các tablespace để lưu trữ dữ liệu, ta chỉ định thông qua parameter default_tablespace trước khi tạo đối tượng (bảng hoặc index). Ngoài ra đối với bảng tạm thời (temporary table) và index của nó, để chuyển đổi vùng lưu trữ ta thiết lập tablespace cho tham số temp_tablespaces trước khi tạo đối tượng. default_tablespace và temp_tablespaces đều có giá trị mặc định là không thiết lập, tức là sử dụng tablespace mặc định bên dưới database cluster.     
+> ví dụ trên sử dụng meta command \! của psql, meta command này thực hiện các lệnh shell bên ngoài.    
