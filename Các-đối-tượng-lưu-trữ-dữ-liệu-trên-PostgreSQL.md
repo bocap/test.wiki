@@ -11,7 +11,7 @@ Là đơn vị lưu trữ lớn nhất của một PostgreSQL database server. D
 ## Database
 Là đơn vị lớn sau Database cluster. Để thực hiện được câu truy vấn, bạn phải truy cập vào một database nào đó. Mặc định sau khi tạo database cluster, PostgreSQL tạo ra 3 database như bên dưới.
 
-```
+```sql
 $ psql
 Timing is on.
 psql (10.3)
@@ -40,7 +40,7 @@ Type "help" for help.
 > Khác với Oracle, PostgreSQL mặc định đối tượng câu lệnh SQL là chữ thường. Nếu muốn chữ in hoa vui lòng viết đối tượng trong dấu "".
 * Tạo database từ câu lệnh SQL   
 1. Cú pháp
-```
+```sql
 10300 postgres@postgres=# \h CREATE DATABASE
 Command:     CREATE DATABASE
 Description: create a new database
@@ -57,7 +57,7 @@ CREATE DATABASE name
            [ IS_TEMPLATE [=] istemplate ] ]
 ```
 2. Ví dụ
-```
+```sql
 10300 postgres@postgres=# CREATE DATABASE test TEMPLATE template0;
 CREATE DATABASE
 Time: 4941.826 ms (00:04.942)
@@ -86,7 +86,7 @@ DROP DATABASE
 
 * Tạo database từ câu lệnh createdb
 1. Cú pháp 
-```
+```bash
 $ createdb --help
 createdb creates a PostgreSQL database.
 
@@ -116,7 +116,7 @@ Connection options:
 By default, a database with the same name as the current user is created.
 ```
 2. Ví dụ
-```
+```sql
 [ ~]$ createdb --template=template0 testdb
 [ ~]$ psql -l
 Timing is on.
@@ -145,7 +145,7 @@ Là đơn vị lưu trữ bên dưới database, quản lý dữ liệu dưới 
 
 Để tạo schema, ta phải truy cập vào một database nào đó rồi thực hiện lệnh "CREATE SCHEMA " để tạo.
 1. Cú pháp
-```
+```sql
 10300 postgres@postgres=# \h CREATE SCHEMA
 Command:     CREATE SCHEMA
 Description: define a new schema
@@ -162,7 +162,7 @@ where role_specification can be:
   | SESSION_USER
 ```
 2. Ví dụ:
-```
+```sql
 10300 postgres@postgres=# \dn
   List of schemas
   Name  |  Owner
@@ -204,7 +204,7 @@ SET
 ## TABLESPACE
 Là đơn vị lưu trữ dữ liệu về phương diện vật lý bên dưới database. Thông thường dữ liệu vật lý được lưu trữ tại thư mục dữ liệu (nơi ta chỉ định lúc ta tạo database cluster initdb -D). Nhưng có một phương pháp lưu trữ dữ liệu ngoài phân vùng này, nhờ sử dụng chức năng TABLESPACE. Khi tạo một TABLESPACE tức là ta đã tạo ra một vùng lưu trữ dữ liệu mới độc lập với dữ liệu bên dưới thư mục dữ liệu. Điều này giảm thiểu được disk I/O cho phân vùng thư mục dữ liệu (nếu trong các hệ thống cấu hình RAID, hay hệ thống có 1 đĩa cứng thì không có hiệu quả).
 1. Cú pháp
-```
+```sql
 10300 postgres@postgres=# \h create tablespace
 Command:     CREATE TABLESPACE
 Description: define a new tablespace
@@ -218,7 +218,7 @@ CREATE TABLESPACE tablespace_name
 ```
 
 2. Ví dụ
-```
+```sql
 10300 postgres@postgres=# \! mkdir /tmp/testtablespace
 10300 postgres@postgres=# create tablespace testtps location '/tmp/testtablespace';
 CREATE TABLESPACE
@@ -262,7 +262,7 @@ Tổng quan có 3 kiểu tables mà PostgreSQL support, đó là
 > PostgreSQL support nhiều kiểu dữ liệu, bao gồm cả kiểu dữ liệu do người dùng định nghĩa. Để biết thêm chi tiết vui lòng thao khảo ở đây [thao khảo ở đây](https://www.postgresql.org/docs/current/static/datatype.html)
 
 1. Cú pháp tạo
-```
+```sql
 postgres=# \h create table
 Command:     CREATE TABLE
 Description: define a new table
@@ -347,7 +347,7 @@ exclude_element in an EXCLUDE constraint is:
 ```
 
 2. Ví dụ:
-```
+```sql
 postgres=#
 postgres=# create unlogged table test_unlog_tbl as select generate_series(1,10) as id;
 SELECT 10
@@ -383,7 +383,7 @@ postgres=#
 Index là đối tượng chỉ mục của một cột nào đó trong bảng, đối tượng này đã được sắp xếp theo một trình tự nào đó khi được sử dụng có thể làm tăng khả năng tìm kiếm.    
 PostgreSQL hiện tại(tới phiên bản 10) support 6 loại index btree, hash, gist, spgist, gin, and brin. Thường thì btree và hash là 2 loại index được sử dụng rộng rãi. Các index còn lại được sử dụng cho từng mục đích khác nhau, ví dụ gist và spgist cho kiểu dữ liệu liên quan tới vị trí địa lý, gin cho kiểu dữ liệu text tìm kiếm với dữ liệu lớn, brin được thiết kế để xử lý các bảng lớn, trong đó các cột nhất định có một số tương quan tự nhiên với vị trí thực của chúng trong bảng.   
 1. Cú pháp tạo   
-```
+```sql
 postgres=# \h create index
 Command:     CREATE INDEX
 Description: define a new index
@@ -397,7 +397,7 @@ CREATE [ UNIQUE ] INDEX [ CONCURRENTLY ] [ [ IF NOT EXISTS ] name ] ON table_nam
 postgres=#
 ```
 2. Ví dụ
-```
+```sql
 postgres=# create index test_nomarl_tbl_idx on test_nomarl_tbl using btree (id);
 CREATE INDEX
 postgres=# create index test_nomarl_tbl_hash_idx on test_nomarl_tbl using hash (id);
