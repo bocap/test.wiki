@@ -1,4 +1,4 @@
-```
+```bash
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ cat /usr/local/pgsql/pg9600/data/postmaster.opts 
 /usr/local/pgsql/pg9600/bin/postgres
 ```
@@ -8,7 +8,7 @@ DangnoMacBook-Pro:postgresql-9.6.5 bocap$ cat /usr/local/pgsql/pg9600/data/postm
 
 # Tạo thư mục dữ liệu
 PostgreSQL tạo thư mục dữ liêu bởi câu lệnh initdb.
-```
+```bash
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ initdb --no-locale -E utf8 -D /usr/local/pgsql/pg9600/data
 The files belonging to this database system will be owned by user "bocap".
 This user must also own the server process.
@@ -56,7 +56,7 @@ LOG:  database system is ready to accept connections
 ```
 
 Kiểm tra kết nối.
-```
+```bash
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ psql
 FATAL:  role "postgres" does not exist
 psql: FATAL:  role "postgres" does not exist
@@ -107,12 +107,14 @@ DangnoMacBook-Pro:postgresql-9.6.5 bocap$
 
 File chứa nội dung phiên bản PostgreSQL hiện tại   
 ví dụ:
-```
+```bash
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ ll $PGDATA/base
 total 0
 drwx------  270 bocap  wheel  9180 Sep 10 23:19 1
 drwx------  270 bocap  wheel  9180 Sep 10 23:19 12668
 drwx------  271 bocap  wheel  9214 Sep 10 23:32 12669
+```
+```sql
 DangnoMacBook-Pro:postgresql-9.6.5 bocap$ psql
 psql (9.6.5)
 Type "help" for help.
