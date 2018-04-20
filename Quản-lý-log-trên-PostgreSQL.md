@@ -9,4 +9,4 @@ Giá trị khởi tạo của tham số [logging_collector](https://www.postgres
 * Database được tạo ra bởi initdb được cài đặt từ rpm từ community.
 > Chú ý khác với initdb của rpm, database cluster được tạo ra bằng cách chạy trực tiếp lệnh initdb của EDB installer (ít nhất tại thời điểm hiện tại) lại có mặc định logging_collector = off.
 
-Ngoài ra mặc định các giá trị xuất log của PostgreSQL 
+Ngoài ra mặc định các tham số [log_filename](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-FILENAME), [log_truncate_on_rotation](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-TRUNCATE-ON-ROTATION) làm cho log không có cơ chế hủy bỏ được log cũ nên dung lượng log sẽ tăng không ngừng theo thời gian. Ta phải thiết kế để tránh tình trạng trên và sao cho phù hợp với hệ thống.
