@@ -7,4 +7,6 @@ Log là chức năng có sẵn của PostgreSQL, ta có thể sử dụng mà kh
 Giá trị khởi tạo của tham số [logging_collector](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOGGING-COLLECTOR) là off, tức là log messages không được lưu trữ. Nhưng nếu bạn tạo database cluster theo cách bên dưới đây thì giá trị mặc định đối với tham số logging_collector cho database cluster đó là on.
 * Database được tạo ra lúc cài đặt PostgreSQL bằng (EDB) Installer trên môi trường Windows.
 * Database được tạo ra bởi initdb được cài đặt từ rpm từ community.
+> Chú ý khác với initdb của rpm, database cluster được tạo ra bằng cách chạy trực tiếp lệnh initdb của EDB installer (ít nhất tại thời điểm hiện tại) lại có mặc định logging_collector = off.
 
+Ngoài ra mặc định các giá trị xuất log của PostgreSQL 
