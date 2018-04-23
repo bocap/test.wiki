@@ -14,4 +14,7 @@ Ngoài ra mặc định các tham số [log_filename](https://www.postgresql.org
 PostgreSQL có rất nhiều paramters liên quan tới log, nội dung phía sau mình chỉ tập chung vào các parameters thường được sử dụng trong vận hành và lúc tuning (tinh chỉnh). 
 Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mình sẽ đi vào giải thích các parameters trong từng nhóm.
 
-## 
+## Nơi xuất log
+| tên paramter | chức năng | chú thích |
+|:---:|:---:|:---:|
+| a | b | c |
