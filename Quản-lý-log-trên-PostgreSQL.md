@@ -17,7 +17,7 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 ## Nơi xuất log
 ## where to log
 | tên paramter | chức năng | chú thích |
-|:---:|:---:|:---:|
+|:---|:---|:---|
 | log_destination | | PostgreSQL có 3 phương pháp chỉ định nơi xuất log, stderr: bên dưới database cluster (pg_log or log), csvlog:  cần tham số logging_collector = on, syslog: , eventlog: |
 | logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log khi log_destination là csvlog hay stderr | mặc định cho là off |
 | log_directory | |  |
@@ -28,7 +28,7 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 
 ## when to log
 | tên paramter | chức năng | chú thích |
-|:---:|:---:|:---:|
+|:---|:---|:---|
 | client_min_mesages | |  |
 | log_min_messages | Tham số  |  |
 | log_min_error_statement | |  |
