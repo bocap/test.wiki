@@ -15,6 +15,33 @@ PostgreSQL có rất nhiều paramters liên quan tới log, nội dung phía sa
 Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mình sẽ đi vào giải thích các parameters trong từng nhóm.
 
 ## Nơi xuất log
+## where to log
 | tên paramter | chức năng | chú thích |
 |:---:|:---:|:---:|
-| a | b | c |
+| log_destination | | PostgreSQL có 3 phương pháp chỉ định nơi xuất log, stderr: bên dưới database cluster (pg_log or log), csvlog:  cần tham số logging_collector = on, syslog: , eventlog: |
+| logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log khi log_destination là csvlog hay stderr | mặc định cho là off |
+| log_directory | |  |
+| log_filename | |  |
+| log_file_mode | |  |
+| log_rotation_age | |  |
+| log_rotation_size | |  |
+
+## when to log
+| tên paramter | chức năng | chú thích |
+|:---:|:---:|:---:|
+| client_min_mesages | |  |
+| log_min_messages | Tham số  |  |
+| log_min_error_statement | |  |
+| log_min_duration_statement | |  |
+
+## what to log
+| tên paramter | chức năng | chú thích |
+|:---|:---|:---|
+| log_connections | |  |
+| log_disconnections | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log khi log_destination là csvlog hay stderr | mặc định cho là off |
+| log_error_verbosity | |  |
+| log_duration | |  |
+| log_line_prefix | |  |
+| log_statement | |  |
+| log_temp_files | Cho phép log khi có file tạm xuất ra tùy thuộc vào dung lượng file chỉ định | Đối với xử lý như hashjoin hay sort, PostgreSQL sử dụng bộ nhớ chỉ định trong tham số work_mem(cho mỗi process) để chứa dữ liệu tạm thời. Khi dữ liệu tạm thời vượt quá work_mem, PostgreSQL sẽ thực hiện sort/hashjoin trên đĩa cứng. Khi dung lượng file tạm sử dụng cho sort/hashjoin trên đĩa cứng lớn hơn log_temp_files, logger process sẽ xuất thông tin đó ra log file. |
+| log_checkpoints | Cho phép log thông tin CHECKPOINT khi chức năng này thực thi |  |
