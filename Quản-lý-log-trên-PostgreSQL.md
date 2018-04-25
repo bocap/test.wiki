@@ -15,7 +15,6 @@ PostgreSQL có rất nhiều paramters liên quan tới log, nội dung phía sa
 Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mình sẽ đi vào giải thích các parameters trong từng nhóm.
 
 ## Nơi xuất log
-## where to log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
 | log_destination | | PostgreSQL có 3 phương pháp chỉ định nơi xuất log, stderr: bên dưới database cluster (pg_log or log), csvlog:  cần tham số logging_collector = on, syslog: , eventlog: |
@@ -26,7 +25,7 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 | log_rotation_age | |  |
 | log_rotation_size | |  |
 
-## when to log
+## Thời điểm xuất log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
 | client_min_mesages | |  |
@@ -34,7 +33,7 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 | log_min_error_statement | |  |
 | log_min_duration_statement | |  |
 
-## what to log
+## Nội dung log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
 | log_connections | |  |
