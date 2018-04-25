@@ -415,3 +415,20 @@ Tablespace: "testtps"
 postgres=#
 ```
 Chi tiết về các loại index xin tìm hiểu ở đây: [https://www.postgresql.org/docs/current/static/internals.html](https://www.postgresql.org/docs/current/static/internals.html)
+
+
+
+```
+DATABASE CLUSTER
+                                  |
+				+-----------------+-----------------+
+                |                 |                 |
+			USERS/GROUPS       DATABASE          TABLESPACES
+			                      |
+				+-----------------+-----------------+
+				|                 |                 |
+             CATALOGS          SCHEMA          EXTENSTIONS
+			                      |
+	 +----------+-----------------+-----------------+----------+
+    TABLE     VIEW            SEQUENCE          FUNCTIONS      TRIGGERS,..
+```
