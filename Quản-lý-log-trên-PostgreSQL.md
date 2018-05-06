@@ -36,10 +36,10 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 ## Thời điểm xuất log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
-| client_min_mesages | Tham số chỉ định mức mà log sẽ trả về cho phía client |  |
-| log_min_messages | Tham số  |  |
-| log_min_error_statement | |  |
-| log_min_duration_statement | |  |
+| client_min_mesages | Tham số chỉ định mức độ mà log messages sẽ trả về cho phía client(khi chạy các câu lệnh SQL) | Mặc định cho tham số này là NOTICE. Tức là chỉ những messages có mức độ từ NOTICE trở lên(NOTICE, WARNING, ERROR, FATAL, PANIC) mới trả về cho client. |
+| log_min_messages | Tham số chỉ định mức độ mà log messages sẽ xuất phía server | Mặc định cho tham số này là WARNING. Tức là chỉ những messages có mức độ từ WARNING trở lên(WARNING, ERROR, LOG, FATAL, PANIC) mới được xuất. Tham số này hữu ích khi điều tra vấn đề gì đó xảy ra trên server của bạn. |
+| log_min_error_statement | Tham số chỉ định khi nào sẽ xuất câu lệnh SQL liên quan tới log messages hiện tại | Mặc định cho tham số này là ERROR. Tức là đối với các messages có mức độ từ ERROR trở lên (ERROR, LOG, FATAL, PANIC) khi xuất ra sẽ kèm với câu lệnh SQL tương ứng |
+| log_min_duration_statement | Tham số chỉ định sẽ xuất log cho những SQL có thời gian thực thi lớn hơn giá trị chỉ định(đơn vị là mili giây) | Mặc định cho tham số này là -1 tức là sẽ không xuất các câu lệnh SQL đã chạy. Tham số này rất hữu ích cho việc xác định slow query trong PostgreSQL. Ví dụ: nếu thiết lập giá trị là '10s', những SQL nào chạy quá 10s sẽ được xuất ra log |
 
 ## Nội dung log
 | tên paramter | chức năng | chú thích |
