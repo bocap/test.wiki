@@ -12,7 +12,7 @@ Giá trị khởi tạo của tham số [logging_collector](https://www.postgres
 
 ## Một số chú ý về log của PostgreSQL khi lưu trữ bên dưới thư mục dữ liệu    
 * Mặc định log của PostgreSQL tăng không có giới hạn     
-  Mặc định các tham số [log_filename](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-FILENAME), [log_truncate_on_rotation](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-TRUNCATE-ON-ROTATION) làm cho log không có cơ chế hủy bỏ được log cũ nên dung lượng log sẽ tăng không ngừng theo thời gian. Ta phải thiết kế để tránh tình trạng trên và sao cho phù hợp với yêu cầu hệ thống.
+  Mặc định các tham số [log_filename](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-FILENAME), [log_truncate_on_rotation](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-TRUNCATE-ON-ROTATION) làm cho log không có cơ chế loại bỏ được log cũ nên dung lượng log sẽ tăng không ngừng theo thời gian. Ta phải thiết kế để tránh tình trạng trên và sao cho phù hợp với yêu cầu hệ thống.
 * Không thể giới hạn được dung lượng xuất log của PostgreSQL    
   Như giải thích về tham số log_rotate_size ở bên dưới. Chúng ta không thể giới hạn được dung lượng xuất log của PostgreSQL. Bởi vậy nên cần tính toán thiết kế sao cho lượng log không xuất ra quá nhiều so với mong đợi.
 
