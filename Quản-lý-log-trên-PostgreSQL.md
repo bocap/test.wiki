@@ -1,7 +1,8 @@
 Chào các bạn. Bài viết này mình xin giới thiệu thêm về một chức năng cơ bản mà rất cần thiết khi thiết kế sử dụng một cơ sở dữ liệu PostgreSQL cho người sử dụng. Như tiêu đề đã nêu, đó là **quản lý log**.     
 Log là một phần không thể thiếu trong việc giải quyết các vấn đề liên quan tới database như phát hiện lock wait, deadlock, tình trạng checkpoint, autovacuum, phát hiện slow query... Thiết kế sao cho log chứa những thông tin hữu ích để giải quyết những vấn đề xảy ra trong lúc hoạt động, và làm sao để việc xuất log không ảnh hưởng nhiều tới hệ thống là một phần không thể thiếu đối với một quản trị viên cơ sở dữ liệu.   
+
 # Chức năng log của PostgreSQL  
-Log là chức năng có sẵn của PostgreSQL, ta có thể sử dụng mà không cần cài đặt thêm module nào cả. Chức năng log của PostgreSQL lưu trữ các thao tác, lỗi khi sử dụng, vận hành, ... dưới dạng text, cho phép người dùng có thể quan sát trực tiếp. PostgreSQL có thể thiết kế để xuất log tới syslog(linux) hay event log(windows), mặc định PostgreSQL xuất log bên dưới pg_log bên dưới thư mục cơ sở dữ liệu (nếu tham số [logging_collector](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOGGING-COLLECTOR) thiết lập là on). Để dễ quản lý đơn giản hơn thường dữ liệu log được thiết lập để xuất bên dưới thư mục cơ sở dữ liệu. Bài viết này mình cũng đưa ra những ví dụ log từ pg_log bên dưới thư mục cơ sở dữ liệu.   
+Log là chức năng có sẵn của PostgreSQL, ta có thể sử dụng mà không cần cài đặt thêm module nào cả. Chức năng log của PostgreSQL lưu trữ các thao tác, lỗi khi sử dụng, vận hành, ... dưới dạng text, cho phép người dùng có thể quan sát trực tiếp. PostgreSQL có thể thiết kế để xuất log tới syslog(linux) hay event log(windows), mặc định PostgreSQL xuất log bên dưới pg_log bên dưới thư mục cơ sở dữ liệu (nếu tham số [logging_collector](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOGGING-COLLECTOR) thiết lập là on). Để quản lý đơn giản hơn thường dữ liệu log được thiết lập để xuất bên dưới thư mục cơ sở dữ liệu. Bài viết này mình cũng đưa ra những ví dụ log từ pg_log bên dưới thư mục cơ sở dữ liệu.   
 # Thiết kế log
 ## Trạng thái xuất log mặc định
 Giá trị khởi tạo của tham số [logging_collector](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOGGING-COLLECTOR) là off, tức là log messages không được lưu trữ. Nhưng nếu bạn tạo database cluster theo cách bên dưới đây thì giá trị mặc định đối với tham số logging_collector cho database cluster đó là on.
@@ -9,12 +10,18 @@ Giá trị khởi tạo của tham số [logging_collector](https://www.postgres
 * Database được tạo ra bởi initdb được cài đặt từ rpm từ community.
 > Chú ý khác với initdb của rpm, database cluster được tạo ra bằng cách chạy trực tiếp lệnh initdb của EDB installer (ít nhất tại thời điểm hiện tại) lại có mặc định logging_collector = off.
 
-Ngoài ra mặc định các tham số [log_filename](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-FILENAME), [log_truncate_on_rotation](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-TRUNCATE-ON-ROTATION) làm cho log không có cơ chế hủy bỏ được log cũ nên dung lượng log sẽ tăng không ngừng theo thời gian. Ta phải thiết kế để tránh tình trạng trên và sao cho phù hợp với yêu cầu hệ thống.
+## Một số chú ý về log của PostgreSQL khi lưu trữ bên dưới thư mục dữ liệu    
+* Mặc định log của PostgreSQL tăng không có giới hạn     
+  Mặc định các tham số [log_filename](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-FILENAME), [log_truncate_on_rotation](https://www.postgresql.org/docs/current/static/runtime-config-logging.html#GUC-LOG-TRUNCATE-ON-ROTATION) làm cho log không có cơ chế hủy bỏ được log cũ nên dung lượng log sẽ tăng không ngừng theo thời gian. Ta phải thiết kế để tránh tình trạng trên và sao cho phù hợp với yêu cầu hệ thống.
+* Không thể giới hạn được dung lượng xuất log của PostgreSQL    
+  Như giải thích về tham số log_rotate_size ở bên dưới. Chúng ta không thể giới hạn được dung lượng xuất log của PostgreSQL. Bởi vậy nên cần tính toán thiết kế sao cho lượng log không xuất ra quá nhiều so với mong đợi.
 
-PostgreSQL có rất nhiều paramters liên quan tới log, nội dung phía sau mình chỉ tập chung vào các parameters thường được sử dụng trong vận hành và lúc tuning (tinh chỉnh). 
-Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mình sẽ đi vào giải thích các parameters trong từng nhóm.
+# Các tham số liên quan tới log của PostgreSQL
+PostgreSQL có rất nhiều paramters liên quan tới log, nội dung giải thích bên dưới mình chỉ tập chung vào các tham số thường được sử dụng trong vận hành và lúc tuning (tinh chỉnh). Cụ thể các tham số đó vui lòng tham khảo ở [Document của PostgreSQL](https://www.postgresql.org/docs/current/static/runtime-config-logging.html).    
 
-> Trong các tham số liên quan tới log, duy có tham số logging_collector khi thay đổi cần restart server(pg_ctl restart) để có hiệu lực. Các paramter khác có thể reload server(pg_ctl reload), hoặc một vài paramter có thể thiết lập trong từng session(bằng cách sử dụng câu lệnh SET). 
+Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mình sẽ đi vào giải thích các tham số trong từng nhóm.
+
+> Trong các tham số liên quan tới log, duy có tham số logging_collector khi thay đổi cần restart server(pg_ctl restart) để có hiệu lực. Các paramter khác có thể reload server(pg_ctl reload), hoặc một vài paramter có thể thiết lập trong từng session(bằng cách sử dụng câu lệnh SET).     
 ## Nơi xuất log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
@@ -22,14 +29,14 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 | logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log/log (PostgreSQL 10~) khi log_destination là csvlog hay stderr | Mặc định cho là off khi tạo database cluster bằng lệnh initdb. Khi thay đổi giá trị, cần khởi động lại server để có hiệu lực |
 | log_directory | Tham số chỉ định nơi lưu log khi log_destination là stderr hoặc csvlog | Mặc định là 'pg_log' hay 'log' (với PostgreSQL 10 trở đi). Các thư mục này nằm bên dưới thư mục cơ sở dữ liệu |
 | log_filename | Tham số chỉ định tên của file log | Giá trị chỉ định của tham số này giống như chuẩn [Open Group's ftrtime](http://pubs.opengroup.org/onlinepubs/009695399/functions/strftime.html). Bạn có thể chỉ định tên file log theo ngày(postgresql-%d.log: thiết lập này sẽ lưu số lượng log file bằng số ngày của tháng là 31), thứ trong tuần(postgresql-%a.log: thiết lập này sẽ lưu trữ số lượng log file bằng số lượng ngày trong tuần là 7),.. Mặc định giá trị cho tham số này là 'postgresql-%Y-%m-%d_%H%M%S.log' tức là tên log file sẽ chứa thời gian tới đơn vị giây. Đồng nghĩa với việc số lượng log file không kiểm soát được, ta nên chỉnh lại tham số này trước khi đưa vào vận hành |
-| log_file_mode | Tham số chỉ định quyền tham chiếu tới log file | Mặc định là 0600, tức là |
-| log_rotation_age | |  |
-| log_rotation_size | |  |
+| log_file_mode | Tham số chỉ định quyền tham chiếu tới log file | Mặc định là 0600, nghĩa là chỉ có OS user sở hữu server (user dùng để khởi động PostgreSQL) là có thể tham chiếu tới log file |
+| log_rotation_age | Tham số chỉ định rotate log file(ghi sang log file khác khi tới ngưỡng chỉ định) theo thời gian | Mặc định là một ngày, tức là cứ sau 1 ngày log file mới sẽ được tạo ra theo định dạng chỉ định trong tham số log_filename |
+| log_rotation_size | Tham số chỉ định rotate log file(ghi sang log file khác khi tới ngưỡng chỉ định) theo kích thước | Mặc định là 10MB. Tức là cứ 10MB, sẽ có log file mới được tạo ra theo định dạng trong tham số log_filename. Lưu ý rằng log file mới tạo ra theo định dạng của log_filename, nên chỉ khi tên log file mới được tạo ra quá trình rotate mới xảy ra. Điều này dẫn đến ta không thể kiểm soát được dung lượng log xuất ra |
 
 ## Thời điểm xuất log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
-| client_min_mesages | |  |
+| client_min_mesages | Tham số chỉ định mức mà log sẽ trả về cho phía client |  |
 | log_min_messages | Tham số  |  |
 | log_min_error_statement | |  |
 | log_min_duration_statement | |  |
