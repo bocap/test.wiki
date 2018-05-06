@@ -17,9 +17,9 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 ## Nơi xuất log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
-| log_destination | | PostgreSQL có 3 phương pháp chỉ định nơi xuất log, stderr: bên dưới database cluster (pg_log or log), csvlog:  cần tham số logging_collector = on, syslog: , eventlog: |
-| logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log khi log_destination là csvlog hay stderr | mặc định cho là off |
-| log_directory | |  |
+| log_destination | Chỉ định nơi xuất log. Ta có thể chỉ định nhiều nơi xuất log qua dấu phân cách ",". Ví dụ log_destination = 'stderr, eventlog' # xuất log dạng text vào $PGDATA/log và eventlog trên Windows | PostgreSQL có 3 phương pháp chỉ định nơi xuất log, stderr: bên dưới database cluster (pg_log or log) dưới dạng text, csvlog: như stderr nhưng xuất theo định dạng csv, syslog: xuất log ra log hệ thống(linux OS), eventlog: xuất log ra event log trên môi trường Windows. Mặc định giá trị của tham số này là 'stderr' |
+| logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log/log khi log_destination là csvlog hay stderr | Mặc định cho là off khi tạo database cluster bằng lệnh initdb. |
+| log_directory | Tham số chỉ định nơi lưu log khi log_destination là stderr hoặc csvlog |  |
 | log_filename | |  |
 | log_file_mode | |  |
 | log_rotation_age | |  |
