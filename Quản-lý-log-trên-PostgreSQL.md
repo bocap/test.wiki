@@ -14,14 +14,15 @@ Ngoài ra mặc định các tham số [log_filename](https://www.postgresql.org
 PostgreSQL có rất nhiều paramters liên quan tới log, nội dung phía sau mình chỉ tập chung vào các parameters thường được sử dụng trong vận hành và lúc tuning (tinh chỉnh). 
 Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mình sẽ đi vào giải thích các parameters trong từng nhóm.
 
+> Trong các tham số liên quan tới log, duy có tham số logging_collector khi thay đổi cần restart server(pg_ctl restart) để có hiệu lực. Các paramter khác có thể reload server(pg_ctl reload), hoặc một vài paramter có thể thiết lập trong từng session(bằng cách sử dụng câu lệnh SET). 
 ## Nơi xuất log
 | tên paramter | chức năng | chú thích |
 |:---|:---|:---|
 | log_destination | Chỉ định nơi xuất log. Ta có thể chỉ định nhiều nơi xuất log qua dấu phân cách ",". Ví dụ log_destination = 'stderr, eventlog' # xuất log dạng text vào $PGDATA/log và eventlog trên Windows | PostgreSQL có 3 phương pháp chỉ định nơi xuất log, stderr: bên dưới database cluster (pg_log or log) dưới dạng text, csvlog: như stderr nhưng xuất theo định dạng csv, syslog: xuất log ra log hệ thống(linux OS), eventlog: xuất log ra event log trên môi trường Windows. Mặc định giá trị của tham số này là 'stderr' |
-| logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log/log khi log_destination là csvlog hay stderr | Mặc định cho là off khi tạo database cluster bằng lệnh initdb. |
-| log_directory | Tham số chỉ định nơi lưu log khi log_destination là stderr hoặc csvlog |  |
-| log_filename | |  |
-| log_file_mode | |  |
+| logging_collector | Tham số cho phép lưu trữ log vào file và lưu trữ trong pg_log/log (PostgreSQL 10~) khi log_destination là csvlog hay stderr | Mặc định cho là off khi tạo database cluster bằng lệnh initdb. Khi thay đổi giá trị, cần khởi động lại server để có hiệu lực |
+| log_directory | Tham số chỉ định nơi lưu log khi log_destination là stderr hoặc csvlog | Mặc định là 'pg_log' hay 'log' (với PostgreSQL 10 trở đi). Các thư mục này nằm bên dưới thư mục cơ sở dữ liệu |
+| log_filename | Tham số chỉ định tên của file log | Giá trị chỉ định của tham số này giống như chuẩn [Open Group's ftrtime](http://pubs.opengroup.org/onlinepubs/009695399/functions/strftime.html). Bạn có thể chỉ định tên file log theo ngày(postgresql-%d.log: thiết lập này sẽ lưu số lượng log file bằng số ngày của tháng là 31), thứ trong tuần(postgresql-%a.log: thiết lập này sẽ lưu trữ số lượng log file bằng số lượng ngày trong tuần là 7),.. Mặc định giá trị cho tham số này là 'postgresql-%Y-%m-%d_%H%M%S.log' tức là tên log file sẽ chứa thời gian tới đơn vị giây. Đồng nghĩa với việc số lượng log file không kiểm soát được, ta nên chỉnh lại tham số này trước khi đưa vào vận hành |
+| log_file_mode | Tham số chỉ định quyền tham chiếu tới log file | Mặc định là 0600, tức là |
 | log_rotation_age | |  |
 | log_rotation_size | |  |
 
