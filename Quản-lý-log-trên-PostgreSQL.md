@@ -46,7 +46,7 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 |:---|:---|:---|
 | log_connections | Tham số chỉ định log thông tin khi kết nối. | Mặc định tham số này là off, tức là ko log khi kết nối. Thực tế khi tham số này on thì mỗi lần kết nối dung lượng log cũng không xuất ra nhiều (2 dòng), ta nên để on để phân tích log dễ dàng hơn. Tham số này chỉ chỉ định được trước khi bắt đầu session. |
 | log_disconnections | Tham số chỉ định log thông tin khi dữ liệu ngừng kết nối | Mặc định tham số này là off. Giống như log_connections, tham số này cũng nên thiết lập on để phân tích log dễ dàng hơn. |
-| log_error_verbosity | Tham số chỉ định lượng log chi tiết xuất ra cho mỗi messages | Giá trị có thể thiết lập là, TERSE, DEFAULT, và VERBOSE |
+| log_error_verbosity | Tham số chỉ định lượng log chi tiết xuất ra cho mỗi messages | Giá trị có thể thiết lập là, TERSE, DEFAULT, và VERBOSE. Ở thiết lập TERSE, những thông tin DETAIL, HINT, QUERY và CONTEXT không được xuất. VERBOSE ngoài việc xuất những thông tin này ra, vị trí dòng code, tên hàm, tên file source code cũng được hiện thị. Những hệ thống có workload nhỏ có thể thiết lập lên VERBOSE để phân tích log dễ dàng hơn |
 | log_duration | |  |
 | log_line_prefix | |  |
 | log_statement | |  |
