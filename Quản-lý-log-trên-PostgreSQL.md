@@ -201,3 +201,19 @@ postgres=# \! tail -2 $PGDATA/log/postgresql-Wed.log
 2018-05-16 08:10:36.530 JST [23134] STATEMENT:	explain analyze select * from pg_class order by relname desc;
 postgres=# 
 ```
+
+```
+postgres=# set log_statement to 'ddl';
+SET
+postgres=# set client_min_messages to log;
+SET
+postgres=# create table testtbl(id integer);
+LOG:  statement: create table testtbl(id integer);
+CREATE TABLE
+postgres=# insert into testtbl values(1);
+INSERT 0 1
+postgres=# drop table testtbl ;
+LOG:  statement: drop table testtbl ;
+DROP TABLE
+postgres=#
+```
