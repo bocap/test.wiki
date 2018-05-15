@@ -65,3 +65,139 @@ total 16
 -rw-------. 1 postgres postgres   74 May 11 23:55 postgresql-Tue.log
 -rw-------. 1 postgres postgres  718 May 16 06:31 postgresql-Wed.log
 ```
+```
+postgres=# set client_min_messages to log;
+SET
+postgres=# set log_min_duration_statement to 0;
+LOG:  duration: 0.103 ms  statement: set log_min_duration_statement to 0;
+SET
+postgres=# select pg_sleep(1);
+LOG:  duration: 1003.193 ms  statement: select pg_sleep(1);
+ pg_sleep 
+----------
+ 
+(1 row)
+```
+```
+$ psql
+psql (11devel)
+Type "help" for help.
+
+postgres=# set log_min_messages to debug5;
+SET
+postgres=# select count(*) from pg_class;
+ count 
+-------
+   343
+(1 row)
+
+postgres=# \q
+$ tail $PGDATA/log/postgresql-Wed.log | grep DEBUG
+2018-05-16 07:42:37.651 JST [22540] DEBUG:  CommitTransaction(1) name: unnamed; blockState: STARTED; state: INPROGRESS, xid/subid/cid: 0/1/0
+2018-05-16 07:42:48.955 JST [22540] DEBUG:  StartTransaction(1) name: unnamed; blockState: DEFAULT; state: INPROGRESS, xid/subid/cid: 0/1/0
+2018-05-16 07:42:49.276 JST [22540] DEBUG:  CommitTransaction(1) name: unnamed; blockState: STARTED; state: INPROGRESS, xid/subid/cid: 0/1/0
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  shmem_exit(0): 1 before_shmem_exit callbacks to make
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  shmem_exit(0): 6 on_shmem_exit callbacks to make
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  proc_exit(0): 3 callbacks to make
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  exit(0)
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2018-05-16 07:42:50.299 JST [22540] DEBUG:  proc_exit(-1): 0 callbacks to make
+[postgres@localhost ~]$
+```
+```
+postgres=# show log_min_error_statement;
+ log_min_error_statement 
+-------------------------
+ error
+(1 row)
+
+postgres=# select testerror;
+ERROR:	column "testerror" does not exist
+LINE 1: select testerror;
+	       ^
+postgres=# \q
+$ tail -3 $PGDATA/log/postgresql-Wed.log | grep ERROR -A2
+2018-05-16 07:45:51.324 JST [22591] ERROR:  column "testerror" does not exist at character 8
+2018-05-16 07:45:51.324 JST [22591] STATEMENT:	select testerror;
+$ 
+```
+
+```
+$ psql -c "show log_connections"
+ log_connections 
+-----------------
+ on
+(1 row)
+
+$ tail $PGDATA/log/postgresql-Wed.log | grep -A1 "connection received"
+2018-05-16 07:51:12.137 JST [22714] LOG:  connection received: host=[local]
+2018-05-16 07:51:12.138 JST [22714] LOG:  connection authorized: user=postgres database=postgres
+```
+```
+$ psql -c "show log_disconnections"
+ log_disconnections 
+--------------------
+ on
+(1 row)
+
+$ tail -1 $PGDATA/log/postgresql-Wed.log
+2018-05-16 07:53:49.485 JST [22754] LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+```
+
+```
+postgres=# set log_duration to on;
+SET
+postgres=# set client_min_messages to log;
+LOG:  duration: 0.075 ms
+SET
+postgres=# select pg_sleep(1);
+LOG:  duration: 1002.341 ms
+ pg_sleep 
+----------
+ 
+(1 row)
+
+postgres=# 
+```
+```
+[postgres@localhost ~]$ psql -c "show log_line_prefix"
+		     log_line_prefix			 
+---------------------------------------------------------
+ [%m host:%h database:%d user:%u PID:%p TransactionID:%x
+(1 row)
+
+[postgres@localhost ~]$ tail -1 $PGDATA/log/postgresql-Wed.log
+[2018-05-16 07:57:33.815 JST host:[local] database:postgres user:postgres PID:22817 TransactionID:0LOG:  disconnection: session time: 0:00:00.003 user=postgres database=postgres host=[local]
+[postgres@localhost ~]$ 
+```
+```
+postgres=# set log_temp_files to 0;
+SET
+postgres=# set work_mem to 64;
+SET
+postgres=# show work_mem ;
+ work_mem 
+----------
+ 64kB
+(1 row)
+
+postgres=# explain analyze select * from pg_class order by relname desc;
+						  QUERY PLAN					    
+	   
+----------------------------------------------------------------------------------------------------
+-----------
+ Sort  (cost=75.31..76.17 rows=342 width=262) (actual time=0.636..0.720 rows=343 loops=1)
+   Sort Key: relname DESC
+   Sort Method: external merge	Disk: 64kB
+   ->  Seq Scan on pg_class  (cost=0.00..15.42 rows=342 width=262) (actual time=0.010..0.067 rows=34
+3 loops=1)
+ Planning Time: 0.862 ms
+ Execution Time: 1.025 ms
+(6 rows)
+
+postgres=# \! tail -2 $PGDATA/log/postgresql-Wed.log
+2018-05-16 08:10:36.530 JST [23134] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp23134.0", size 65536
+2018-05-16 08:10:36.530 JST [23134] STATEMENT:	explain analyze select * from pg_class order by relname desc;
+postgres=# 
+```
