@@ -53,3 +53,15 @@ Các tham số liên quan tới PostgreSQL được chia ra 3 nhóm chính. Mìn
 | log_temp_files | Cho phép log khi có file tạm xuất ra tùy thuộc vào dung lượng file chỉ định | Đối với xử lý như hashjoin hay sort, PostgreSQL sử dụng bộ nhớ chỉ định trong tham số work_mem(cho mỗi process) để chứa dữ liệu tạm thời. Khi dữ liệu tạm thời vượt quá work_mem, PostgreSQL sẽ thực hiện sort/hashjoin trên đĩa cứng. Khi dung lượng file tạm sử dụng cho sort/hashjoin trên đĩa cứng lớn hơn log_temp_files, logger process sẽ xuất thông tin đó ra log file. |
 | log_checkpoints | Cho phép log thông tin CHECKPOINT khi chức năng này thực thi | Mặc định cho tham số này là off. Tham số này cần thiết khi tinh chỉnh hệ thống liên quan tới bộ nhớ đệm và tần xuất lưu lượng mỗi CHECKPOINT. Bạn có thể tham khảm thêm ở [bài viết checkpoint](https://www.postgresql.vn/blog/checkpoint)  |
 | log_lock_waits | Tham số chỉ định xuất log liên quan khi lock wait cho session đó vượt quá thời gian chỉ định trong deadlock_timeout | Mặc định cho tham số này là off. Nếu on PostgreSQL sẽ xuất log liên quan cho phiên đó khi quá thời gian deadlock_timeout(mặc định 1 giây) mà chưa thực thi được lock. Trong các hệ thống có work load (bạn có thể hiểu là tần xuất thực thi SQL) lớn, tham số này rất hữu ích cho việc tìm hiểu nguyên nhân slow query do lock wait. Bạn có thể tham khảo thêm ở [bài viết về lock](https://www.postgresql.vn/blog/postgres_lock) |
+
+```
+$ ll $PGDATA/log/
+total 16
+-rw-------. 1 postgres postgres    0 May  4 00:00 postgresql-Fri.log
+-rw-------. 1 postgres postgres    0 May  7 00:00 postgresql-Mon.log
+-rw-------. 1 postgres postgres 1039 May  5 16:07 postgresql-Sat.log
+-rw-------. 1 postgres postgres    0 May  6 00:00 postgresql-Sun.log
+-rw-------. 1 postgres postgres  941 May  3 18:39 postgresql-Thu.log
+-rw-------. 1 postgres postgres   74 May 11 23:55 postgresql-Tue.log
+-rw-------. 1 postgres postgres  718 May 16 06:31 postgresql-Wed.log
+```
