@@ -7,7 +7,7 @@
  Chức năng này trong tương lai được kỳ vọng là tạo thành nền tảng cho chức năng Sharding giống như các RDBMS như mongodb.
 - Partitioning Table    
   Chức năng phân tán dữ liệu từ một bảng sang nhiều bảng con để tăng khả năng scale out cho hệ thống. Từ Application chỉ cần chú ý tới bảng dữ liệu cha. Dữ liệu khi INSERT/UPDATE vào bảng cha sẽ được phân tán tới các bảng con. Khi SELECT dữ liệu bảng cha, nhờ chức năng Partitioning dữ liệu các bảng con được tập hợp lại và gửi lại cho bảng cha.
-  Các hệ thống cũ thường sử dụng chức năng này kết hợp với TABLESPACE để scale out hệ thống.
+  Các hệ thống cũ thường sử dụng chức năng này kết hợp với TABLESPACE để scale out hệ thống.    
   Bài viết này mình sẽ giới thiệu chức tính năng mới hoàn toàn cải tiến về kiến trúc cho chức năng partitioning này. Chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10.
 
 # Chức năng Partitioning của PostgreSQL  
