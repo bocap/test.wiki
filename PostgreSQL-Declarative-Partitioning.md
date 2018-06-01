@@ -15,6 +15,6 @@
   Bài viết này mình sẽ giới thiệu chức tính năng mới hoàn toàn cải tiến về kiến trúc cho chức năng partitioning này. Chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10.
 
 # Chức năng Partitioning của PostgreSQL  
-  Chức năng này cũng là một chức năng được được PostgreSQL đưa vào sớm từ phiên bản 8.1. Mặc dù có một số hạn chế overhead do phải thiết dựa trên trigger, nhưng chức năng này cũng được sử dụng rộng  một bảng dữ liệu lớn, ta có thể sử dụng chức năng Partitioning để chia nhỏ dữ liệu vào các bảng nhỏ hơn một cách logic.  
+  Chức năng này cũng là một chức năng được được PostgreSQL đưa vào sớm từ phiên bản 8.1. Mặc dù có một số hạn chế overhead do phải thiết dựa trên trigger, nhưng chức năng này cũng được sử dụng rộng dãi cho tới nay. Từ phiên bản 10 PostgreSQL hỗ trợ phương thức partitioning mới, không dựa vào trigger. Chức năng này giống với partitioning của Oracle và có performance rất tốt (sử dụng đúng cách)  
 
-Ở các phiên bản trước của PostgreSQL 10, khái niệm về partitioning 
+Ở các phiên bản trước của PostgreSQL 10, PostgreSQL sử dụng Trigger để thực hiện partitioning (trên phiên bản 10 cũng có thể thực hiện được thông qua trigger). 
