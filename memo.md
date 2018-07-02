@@ -149,3 +149,7 @@ http://ec2-54-250-123-200.ap-northeast-1.compute.amazonaws.com/q/2893
 
 メールアドレス：
 <ycku@postgresql.tw>
+
+# Python
+https://docs.python.org/3/tutorial/index.html
+
