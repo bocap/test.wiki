@@ -153,3 +153,6 @@ http://ec2-54-250-123-200.ap-northeast-1.compute.amazonaws.com/q/2893
 # Python
 https://docs.python.org/3/tutorial/index.html
 
+# english 
+https://americanenglish.state.gov/files/ae/resource_files/b_dialogues_everyday_conversations_english_lo_0.pdf
+
