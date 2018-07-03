@@ -156,5 +156,4 @@ https://docs.python.org/3/tutorial/index.html
 # english 
 https://americanenglish.state.gov/files/ae/resource_files/b_dialogues_everyday_conversations_english_lo_0.pdf
 
-雇用保険被保険者証
 
