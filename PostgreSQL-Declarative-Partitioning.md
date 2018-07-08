@@ -18,3 +18,93 @@
   Chức năng này cũng là một chức năng được được PostgreSQL đưa vào sớm từ phiên bản 8.1. Mặc dù có một số hạn chế overhead do phải thiết dựa trên trigger, nhưng chức năng này cũng được sử dụng rộng dãi cho tới nay. Từ phiên bản 10 PostgreSQL hỗ trợ phương thức partitioning mới, không dựa vào trigger. Chức năng này giống với partitioning của Oracle và có performance rất tốt (sử dụng đúng cách)  
 
 Ở các phiên bản trước của PostgreSQL 10, PostgreSQL sử dụng Trigger để thực hiện partitioning (trên phiên bản 10 cũng có thể thực hiện được thông qua trigger). 
+
+
+```sql
+10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child1(check(birthday < date '2014-6-16') inherits(parent);
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child2(check(birthday >= date '2014-6-16' and birthday < date '2018-6-16')) inherits(parent);
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child3(check(birthday >= date '2018-6-16')) inherits(parent);
+CREATE TABLE
+10000 postgres@postgres=# \d+ parent
+                                    Table "public.parent"
+  Column  |  Type   | Collation | Nullable | Default | Storage  | Stats target | Description
+----------+---------+-----------+----------+---------+----------+--------------+-------------
+ id       | integer |           |          |         | plain    |              |
+ name     | text    |           |          |         | extended |              |
+ birthday | date    |           |          |         | plain    |              |
+Child tables: child1,
+              child2,
+              child3
+
+
+10000 postgres@postgres=# CREATE OR REPLACE FUNCTION insert_to_child () RETURNS TRIGGER
+AS 
+$$ 
+BEGIN
+    IF (NEW.birthday < DATE '2014-6-16') THEN
+        INSERT INTO child1 VALUES (NEW.*);
+    ELSIF (NEW.birthday >= DATE '2014-6-16'
+        AND NEW.birthday < DATE '2018-6-16') THEN
+        INSERT INTO child2 VALUES (NEW.*);
+    ELSIF (NEW.birthday >= DATE '2018-6-16') THEN
+        INSERT INTO child3 VALUES (NEW.*);
+    ELSE
+        RAISE EXCEPTION 'out of date range';
+    END IF;
+    RETURN NULL;
+END;
+$$
+LANGUAGE PLPGSQL;
+CREATE FUNCTION
+
+10000 postgres@postgres=# CREATE TRIGGER insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child();
+CREATE TRIGGER
+
+10000 postgres@postgres=# INSERT INTO parent VALUES (1,'CHILD 1',DATE '2013-6-16');
+INSERT 0 0
+10000 postgres@postgres=# INSERT INTO parent VALUES (2,'CHILD 2',DATE '2014-6-16');
+INSERT 0 0
+10000 postgres@postgres=# INSERT INTO parent VALUES (3,'CHILD 3',DATE '2018-6-16');
+INSERT 0 0
+10000 postgres@postgres=# SELECT * FROM parent;
+ id |  name   |  birthday  
+----+---------+------------
+  1 | CHILD 1 | 2013-06-16
+  2 | CHILD 2 | 2014-06-16
+  3 | CHILD 3 | 2018-06-16
+(3 行)
+
+10000 postgres@postgres=# SELECT * FROM child1;
+ id |  name   |  birthday  
+----+---------+------------
+  1 | CHILD 1 | 2013-06-16
+(1 行)
+
+10000 postgres@postgres=# SELECT * FROM child2;
+ id |  name   |  birthday  
+----+---------+------------
+  2 | CHILD 2 | 2014-06-16
+(1 行)
+
+10000 postgres@postgres=# SELECT * FROM child3;
+ id |  name   |  birthday  
+----+---------+------------
+  3 | CHILD 3 | 2018-06-16
+(1 行)
+
+-- This implementation also can be used by RULE.
+-- Implementation by RULE is more overhead than by
+-- TRIGGER in ROW level but contrary in bulk load
+
+-- With Declarative Partitioning
+
+CREATE TABLE parent(id integer, name text, birthday date) PARTITION BY RANGE (birthday);
+CREATE TABLE child1 PARTITION OF parent FOR VALUES FROM () TO ()
+CREATE TABLE child2 PARTITION OF parent FOR VALUES FROM () TO ()
+CREATE TABLE child3 PARTITION OF parent FOR VALUES FROM () TO ()
+```
+ 
