@@ -34,6 +34,7 @@ host    replication     all             ::1/128                 trust
 DangnoMacBook-Pro:postgres bocap$ 
 ```  
 2. Tạo PUBLICATION   
+Ví dụ bên dưới tạo PUBLICATION đối với một bảng dữ liệu(test_logical_rep). Ta cũng có thể tạo PUBLICATION ở các mức độ nhiều bảng hoặc tất cả các bảng.    
 ```sql
 10000 postgres@postgres=#  create table test_logical_rep(c1 integer primary key, c2 text);
 CREATE TABLE
@@ -64,6 +65,7 @@ CREATE PUBLICATION
 10000 postgres@postgres=# 
 ```
 3. Tạo SUBSCRIPTION   
+Ví dụ bên dưới tạo SUBSCRIPTION đối với PUBLICATION đã tạo ở 2. để đồng bộ bảng dữ liệu test_logical_rep từ database phía PUBLICATION sang phía SUBSCRIPTION.
 ```sql
 10001 bocap@postgres=# create table test_logical_rep(c1 integer primary key, c2 text);
 CREATE TABLE
@@ -91,7 +93,10 @@ CREATE SUBSCRIPTION
 
 10001 bocap@postgres=#  
 ```    
-> Mặc định Logical Replication thực hiện đồng bộ dữ liệu ở chế độ không đồng bộ (Async). Nếu muốn thực hiện đồng bộ dữ liệu ở chế độ đồng bộ (Sync), bạn cần chỉ định tên của Subscription qua tham số application_name trong thông tin connection khi CREATE SUBSCRIPTION, và tên của Subscription này trong tham số synchronous_standby_names (postgresql.conf) phía Publication.
+> Mặc định Logical Replication thực hiện đồng bộ dữ liệu ở chế độ không đồng bộ (Async). Nếu muốn thực hiện đồng bộ dữ liệu ở chế độ đồng bộ (Sync), bạn cần:
+> * Chỉ định tên của Subscription qua tham số application_name trong thông tin connection khi CREATE SUBSCRIPTION.
+> * Chỉ đinh tên của Subscription này trong tham số synchronous_standby_names (postgresql.conf) phía Publication.    
+
 4. Thao tác cơ bản     
 ```sql
 -- Insert dữ liệu phía PUBLICATION  
