@@ -19,6 +19,7 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 Ngoài ra, để SUBSCRIPTION có thể connect tới PUBLICATION, ta phải thiết lập authentication cho kết nối replication.
 Chú ý, không giống với streaming replication, những thiết lập bên trên chỉ cần cho phía PUBLICATION.   
 ## Sử dụng Logical Replication   
+Để sử dụng chức năng Logical Replication, ta cần 2 database cluster riêng biệt cho PUBLICATION và SUBSCRIPTION. Cả 2 database cluster này đều phải hỗ trợ ghi dữ liệu (không giống streaming replication, dữ liệu chỉ có thể ghi ở phía primary).    
 1. Thiết lập parameters   
 Phía PUBLICATION Server thiết lập các tham số yêu cầu như ở trên.  
 ```bash
@@ -89,7 +90,8 @@ CREATE SUBSCRIPTION
 (5 rows)
 
 10001 bocap@postgres=#  
-```
+```    
+> Mặc định Logical Replication thực hiện đồng bộ dữ liệu ở chế độ không đồng bộ (Async). Nếu muốn thực hiện đồng bộ dữ liệu ở chế độ đồng bộ (Sync), bạn cần chỉ định tên của Subscription qua tham số application_name trong thông tin connection khi CREATE SUBSCRIPTION, và tên của Subscription này trong tham số synchronous_standby_names (postgresql.conf) phía Publication.
 4. Thao tác cơ bản     
 ```sql
 -- Insert dữ liệu phía PUBLICATION  
