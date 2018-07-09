@@ -13,8 +13,8 @@ Logical Replication sử dụng 2 khái niệm mới, PUBLICATION và SUBSCRIPTI
 | Parameter | Giá trị thiết lập |   
 | --- | --- |   
 | wal_level | replica |   
-| max_wal_senders | default + số lượng SUBSCRIPTION |   
-| max_replication_slots | default + số lượng SUBSCRIPTION |   
+| max_wal_senders | số lượng SUBSCRIPTION + α (cho các kết nối replication khác) |   
+| max_replication_slots | số lượng SUBSCRIPTION + α (cho các kết nối replication khác) |   
 
 Ngoài ra, để SUBSCRIPTION có thể connect tới PUBLICATION, ta phải thiết lập authentication cho kết nối replication.
 Chú ý, không giống với streaming replication, những thiết lập bên trên chỉ cần cho phía PUBLICATION.   
