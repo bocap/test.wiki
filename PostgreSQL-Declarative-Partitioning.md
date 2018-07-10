@@ -110,17 +110,17 @@ INSERT 0 0
 10001 postgres@testdb=# EXPLAIN (ANALYZE, VERBOSE) SELECT * FROM parent ;
                                                     QUERY PLAN                                                    
 ------------------------------------------------------------------------------------------------------------------
- Append  (cost=0.00..66.00 rows=3601 width=40) (actual time=0.010..0.015 rows=4 loops=1)
-   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=40) (actual time=0.002..0.002 rows=0 loops=1)
+ Append  (cost=0.00..66.00 rows=3601 width=40) (actual time=0.004..0.010 rows=3 loops=1)
+   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=40) (actual time=0.001..0.001 rows=0 loops=1)
          Output: parent.id, parent.name, parent.birthday
-   ->  Seq Scan on public.child2  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.008..0.008 rows=1 loops=1)
+   ->  Seq Scan on public.child2  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.002..0.003 rows=1 loops=1)
          Output: child2.id, child2.name, child2.birthday
-   ->  Seq Scan on public.child3  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.002..0.002 rows=2 loops=1)
+   ->  Seq Scan on public.child3  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.003..0.003 rows=1 loops=1)
          Output: child3.id, child3.name, child3.birthday
-   ->  Seq Scan on public.child1  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.001..0.002 rows=1 loops=1)
+   ->  Seq Scan on public.child1  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.001..0.001 rows=1 loops=1)
          Output: child1.id, child1.name, child1.birthday
- Planning time: 0.114 ms
- Execution time: 0.055 ms
+ Planning time: 0.121 ms
+ Execution time: 0.029 ms
 (11 rows)
 
 -- This implementation also can be used by RULE.
@@ -189,17 +189,17 @@ INSERT 0 1
 (5 rows)
 
 10000 postgres@postgres=# EXPLAIN (ANALYZE, VERBOSE) SELECT * FROM parent ;
-                                                    QUERY PLAN                                                    
-------------------------------------------------------------------------------------------------------------------
- Append  (cost=0.00..66.00 rows=3600 width=40) (actual time=0.005..0.010 rows=10 loops=1)
-   ->  Seq Scan on public.child1  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.004..0.005 rows=1 loops=1)
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..3.10 rows=10 width=16) (actual time=0.004..0.010 rows=3 loops=1)
+   ->  Seq Scan on public.child1  (cost=0.00..1.01 rows=1 width=16) (actual time=0.004..0.004 rows=1 loops=1)
          Output: child1.id, child1.name, child1.birthday
-   ->  Seq Scan on public.child2  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.001..0.002 rows=1 loops=1)
+   ->  Seq Scan on public.child2  (cost=0.00..1.01 rows=1 width=16) (actual time=0.001..0.001 rows=1 loops=1)
          Output: child2.id, child2.name, child2.birthday
-   ->  Seq Scan on public.child3  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.002..0.003 rows=8 loops=1)
+   ->  Seq Scan on public.child3  (cost=0.00..1.08 rows=8 width=16) (actual time=0.004..0.004 rows=1 loops=1)
          Output: child3.id, child3.name, child3.birthday
  Planning time: 0.111 ms
- Execution time: 0.050 ms
+ Execution time: 0.029 ms
 (9 rows)
 ```
  
