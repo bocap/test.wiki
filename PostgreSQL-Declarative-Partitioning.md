@@ -109,5 +109,48 @@ CREATE TABLE child3 PARTITION OF parent FOR VALUES FROM ('2018-06-16') TO ('9999
 INSERT INTO parent VALUES (1,'CHILD 1',DATE '2013-6-16');
 INSERT INTO parent VALUES (2,'CHILD 2',DATE '2014-6-16');
 INSERT INTO parent VALUES (3,'CHILD 3',DATE '2018-6-16');
+
+10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date) PARTITION BY RANGE (birthday);
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child1 PARTITION OF parent FOR VALUES FROM ('0001-01-01') TO ('2014-06-16');
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child2 PARTITION OF parent FOR VALUES FROM ('2014-06-16') TO ('2018-06-16');
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child3 PARTITION OF parent FOR VALUES FROM ('2018-06-16') TO ('9999-12-31');
+CREATE TABLE
+10000 postgres@postgres=# 
+10000 postgres@postgres=# INSERT INTO parent VALUES (1,'CHILD 1',DATE '2013-6-16');
+INSERT 0 1
+10000 postgres@postgres=# INSERT INTO parent VALUES (2,'CHILD 2',DATE '2014-6-16');
+INSERT 0 1
+10000 postgres@postgres=# INSERT INTO parent VALUES (3,'CHILD 3',DATE '2018-6-16');
+INSERT 0 1
+10000 postgres@postgres=# select * from parent ;
+ id |  name   |  birthday  
+----+---------+------------
+  1 | CHILD 1 | 2013-06-16
+  2 | CHILD 2 | 2014-06-16
+  3 | CHILD 3 | 2018-06-16
+(3 rows)
+
+10000 postgres@postgres=# select * from child1;
+ id |  name   |  birthday  
+----+---------+------------
+  1 | CHILD 1 | 2013-06-16
+(1 row)
+
+10000 postgres@postgres=# select * from child2;
+ id |  name   |  birthday  
+----+---------+------------
+  2 | CHILD 2 | 2014-06-16
+(1 row)
+
+10000 postgres@postgres=# select * from child3;
+ id |  name   |  birthday  
+----+---------+------------
+  3 | CHILD 3 | 2018-06-16
+(1 row)
+
+10000 postgres@postgres=# 
 ```
  
