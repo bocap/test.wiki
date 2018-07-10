@@ -23,7 +23,7 @@
 ```sql
 10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
 CREATE TABLE
-10000 postgres@postgres=# CREATE TABLE child1(check(birthday < date '2014-6-16') inherits(parent);
+10000 postgres@postgres=# CREATE TABLE child1(check(birthday < date '2014-6-16')) inherits(parent);
 CREATE TABLE
 10000 postgres@postgres=# CREATE TABLE child2(check(birthday >= date '2014-6-16' and birthday < date '2018-6-16')) inherits(parent);
 CREATE TABLE
@@ -96,6 +96,33 @@ INSERT 0 0
   3 | CHILD 3 | 2018-06-16
 (1 行)
 
+10000 postgres@postgres=# EXPLAIN (ANALYZE, VERBOSE) INSERT INTO parent VALUES (3,'CHILD 3',DATE '2018-6-16');
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Insert on public.parent  (cost=0.00..0.01 rows=1 width=40) (actual time=0.133..0.133 rows=0 loops=1)
+   ->  Result  (cost=0.00..0.01 rows=1 width=40) (actual time=0.001..0.001 rows=1 loops=1)
+         Output: 3, 'CHILD 3'::text, '2018-06-16'::date
+ Planning time: 0.015 ms
+ Trigger insert_to_child_tg: time=0.128 calls=1
+ Execution time: 0.148 ms
+(6 rows)
+
+10001 postgres@testdb=# EXPLAIN (ANALYZE, VERBOSE) SELECT * FROM parent ;
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..66.00 rows=3601 width=40) (actual time=0.010..0.015 rows=4 loops=1)
+   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=40) (actual time=0.002..0.002 rows=0 loops=1)
+         Output: parent.id, parent.name, parent.birthday
+   ->  Seq Scan on public.child2  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.008..0.008 rows=1 loops=1)
+         Output: child2.id, child2.name, child2.birthday
+   ->  Seq Scan on public.child3  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.002..0.002 rows=2 loops=1)
+         Output: child3.id, child3.name, child3.birthday
+   ->  Seq Scan on public.child1  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.001..0.002 rows=1 loops=1)
+         Output: child1.id, child1.name, child1.birthday
+ Planning time: 0.114 ms
+ Execution time: 0.055 ms
+(11 rows)
+
 -- This implementation also can be used by RULE.
 -- Implementation by RULE is more overhead than by
 -- TRIGGER in ROW level but contrary in bulk load
@@ -151,6 +178,28 @@ INSERT 0 1
   3 | CHILD 3 | 2018-06-16
 (1 row)
 
-10000 postgres@postgres=# 
+10000 postgres@postgres=# EXPLAIN (ANALYZE, VERBOSE) INSERT INTO parent VALUES (3,'CHILD 3',DATE '2018-6-16');
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Insert on public.parent  (cost=0.00..0.01 rows=1 width=40) (actual time=0.018..0.018 rows=0 loops=1)
+   ->  Result  (cost=0.00..0.01 rows=1 width=40) (actual time=0.001..0.001 rows=1 loops=1)
+         Output: 3, 'CHILD 3'::text, '2018-06-16'::date
+ Planning time: 0.014 ms
+ Execution time: 0.065 ms
+(5 rows)
+
+10000 postgres@postgres=# EXPLAIN (ANALYZE, VERBOSE) SELECT * FROM parent ;
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..66.00 rows=3600 width=40) (actual time=0.005..0.010 rows=10 loops=1)
+   ->  Seq Scan on public.child1  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.004..0.005 rows=1 loops=1)
+         Output: child1.id, child1.name, child1.birthday
+   ->  Seq Scan on public.child2  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.001..0.002 rows=1 loops=1)
+         Output: child2.id, child2.name, child2.birthday
+   ->  Seq Scan on public.child3  (cost=0.00..22.00 rows=1200 width=40) (actual time=0.002..0.003 rows=8 loops=1)
+         Output: child3.id, child3.name, child3.birthday
+ Planning time: 0.111 ms
+ Execution time: 0.050 ms
+(9 rows)
 ```
  
