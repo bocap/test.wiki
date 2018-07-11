@@ -201,5 +201,32 @@ INSERT 0 1
  Planning time: 0.111 ms
  Execution time: 0.029 ms
 (9 rows)
+
+
+CREATE TABLE parent(id integer, childname text, range bigint);
+CREATE TABLE child1(check(range <= 99999)) inherits(parent);
+CREATE TABLE child2(check(range > 99999 and range <= 199999)) inherits(parent);
+CREATE TABLE child3(check(range > 199999)) inherits(parent);
+\d+ parent
+CREATE OR REPLACE FUNCTION insert_to_child () RETURNS TRIGGER
+AS 
+$$ 
+BEGIN
+    IF (NEW.range <= 99999) THEN
+        INSERT INTO child1 VALUES (NEW.*);
+    ELSIF (NEW.range > 99999 AND NEW.range <= 199999) THEN
+        INSERT INTO child2 VALUES (NEW.*);
+    ELSIF (NEW.range > 199999) THEN
+        INSERT INTO child3 VALUES (NEW.*);
+    ELSE
+        RAISE EXCEPTION 'out of range';
+    END IF;
+    RETURN NULL;
+END;
+$$
+LANGUAGE PLPGSQL;
+CREATE TRIGGER insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child();
+INSERT INTO parent SELECT generate_series(1,999999),'CHILD 1', random()*10000000;
+
 ```
  
