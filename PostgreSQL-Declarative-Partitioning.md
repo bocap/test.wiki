@@ -228,5 +228,75 @@ LANGUAGE PLPGSQL;
 CREATE TRIGGER insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child();
 INSERT INTO parent SELECT generate_series(1,999999),'CHILD 1', random()*10000000;
 
+
+
+
+
+CREATE TABLE parent(id integer, childname text, range bigint);
+CREATE TABLE child1(check(range <= 99999)) inherits(parent);
+CREATE TABLE child2(check(range > 99999 and range <= 199999)) inherits(parent);
+CREATE TABLE child3(check(range > 199999)) inherits(parent);
+\d+ parent
+CREATE OR REPLACE FUNCTION insert_to_child () RETURNS TRIGGER
+AS 
+$$ 
+BEGIN
+    IF (NEW.range <= 99999) THEN
+        INSERT INTO child1 VALUES (NEW.*);
+    ELSIF (NEW.range > 99999 AND NEW.range <= 199999) THEN
+        INSERT INTO child2 VALUES (NEW.*);
+    ELSIF (NEW.range > 199999) THEN
+        INSERT INTO child3 VALUES (NEW.*);
+    ELSE
+        RAISE EXCEPTION 'out of range';
+    END IF;
+    RETURN NULL;
+END;
+$$
+LANGUAGE PLPGSQL;
+CREATE TRIGGER insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child();
+INSERT INTO parent SELECT generate_series(1,999999),'CHILD 1', random()*10000000;
+
+
+
+
+CREATE TABLE parent_pg10(id integer, name text, range bigint) PARTITION BY RANGE (range);
+CREATE TABLE child1_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (0) TO (99999) ;
+CREATE TABLE child2_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (99999) TO (199999) ;
+CREATE TABLE child3_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (199999) TO (9223372036854775807) ;
+INSERT INTO parent_10 SELECT generate_series(1,999999),'CHILD 1', random()*10000000;
+
+
+10001 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) INSERT INTO parent SELECT generate_series(1,999999),'CHILD 1', random()*10000000;
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Insert on public.parent  (cost=0.00..17.52 rows=1000 width=44) (actual time=18972.314..18972.314 rows=0 loops=1)
+   ->  Subquery Scan on "*SELECT*"  (cost=0.00..17.52 rows=1000 width=44) (actual time=0.007..635.047 rows=999999 loops=1)
+         Output: "*SELECT*".generate_series, 'CHILD 1'::text, "*SELECT*"."?column?_1"
+         ->  ProjectSet  (cost=0.00..5.02 rows=1000 width=44) (actual time=0.005..347.543 rows=999999 loops=1)
+               Output: generate_series(1, 999999), NULL::unknown, (random() * '10000000'::double precision)
+               ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.002 rows=1 loops=1)
+ Planning Time: 0.073 ms
+ Trigger insert_to_child_tg: time=17907.776 calls=999999
+ Execution Time: 18972.371 ms
+(9 rows)
+
+Time: 18973.824 ms (00:18.974)
+10001 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) INSERT INTO parent_pg10 SELECT generate_series(1,999999),'CHILD 1', random()*10000000;
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Insert on public.parent_pg10  (cost=0.00..17.52 rows=1000 width=44) (actual time=2086.258..2086.258 rows=0 loops=1)
+   ->  Subquery Scan on "*SELECT*"  (cost=0.00..17.52 rows=1000 width=44) (actual time=0.006..498.774 rows=999999 loops=1)
+         Output: "*SELECT*".generate_series, 'CHILD 1'::text, "*SELECT*"."?column?_1"
+         ->  ProjectSet  (cost=0.00..5.02 rows=1000 width=44) (actual time=0.004..247.439 rows=999999 loops=1)
+               Output: generate_series(1, 999999), NULL::unknown, (random() * '10000000'::double precision)
+               ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1 loops=1)
+ Planning Time: 0.079 ms
+ Execution Time: 2086.329 ms
+(8 rows)
+
+Time: 2091.050 ms (00:02.091)
+
+
 ```
  
