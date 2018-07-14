@@ -17,7 +17,7 @@
 # Chức năng Partitioning của PostgreSQL  
   Chức năng này cũng là một chức năng được được PostgreSQL đưa vào sớm từ phiên bản 8.1. Mặc dù có một số hạn chế overhead do phải thiết dựa trên trigger, nhưng chức năng này cũng được sử dụng rộng dãi cho tới nay. Từ phiên bản 10 PostgreSQL hỗ trợ phương thức partitioning mới, không dựa vào trigger nên có performance tốt và cách sử dụng đơn giản.
 
-## Chức năng Partitioning của PostgreSQL trước phiên bản 10 (sử dụng chức năng kế thừa)   
+## Chức năng Partitioning sử dụng kế thừa   
 Ở các phiên bản trước của PostgreSQL 10, để sử dụng chức năng partitioning. Ta cần các bước tổng quan như sau.
 
 1. [Tạo bảng master](#tạo-bảng-master)
@@ -54,6 +54,8 @@ Ví dụ bên dưới thực hiện:
 * Tạo hàm TRIGGER insert_to_child cho phép kiểm tra dữ liệu INSERT và, thực hiện INSERT vào các bảng con tương ứng mà không thực hiện INSERT trên bảng master (`return NULL;`).   
 * Sử dụng hàm insert_to_child đã định nghĩa để tạo TRIGGER cho bảng master trước khi INSERT dữ liệu.   
 
+> Ta có thể sử dụng [chức năng RULE](https://www.postgresql.org/docs/current/static/sql-createrule.html) của PostgreSQL thay vì tạo TRIGGER. RULE có overhead nhiều hơn TRIGGER khi INSERT 1 hàng, nhưng ngược lại khi INSERT một khối lượng lớn dữ liệu (ví dụ như COPY) thì overhead nhỏ hơn TRIGGER.   
+
 ```sql
 10000 postgres@postgres=# CREATE OR REPLACE FUNCTION insert_to_child () RETURNS TRIGGER
 AS 
@@ -78,8 +80,95 @@ CREATE TRIGGER
 ```
 
 ### Thực hiện truy vấn  
+#### INSERT & SELECT dữ liệu    
+Ví dụ bên dưới INSERT 3 dòng dữ liệu thông qua bảng master và xác nhận dữ liệu đã được ghi vào các bảng con nhờ TRIGGER đã định nghĩa.   
+```sql
+10000 postgres@postgres=# INSERT INTO parent VALUES (1,'a',1), (2,'b',199999), (3,'c',200000);
+INSERT 0 0
+10000 postgres@postgres=# SELECT * FROM parent ;
+ id | childname | range  
+----+-----------+--------
+  1 | a         |      1
+  2 | b         | 199999
+  3 | c         | 200000
+(3 rows)
+10000 postgres@postgres=# SELECT * FROM parent ;
+ id | childname | range  
+----+-----------+--------
+  1 | a         |      1
+  2 | b         | 199999
+  3 | c         | 200000
+(3 rows)
 
- 
+10000 postgres@postgres=# SELECT * FROM child1;
+ id | childname | range 
+----+-----------+-------
+  1 | a         |     1
+(1 row)
+
+10000 postgres@postgres=# SELECT * FROM child2;
+ id | childname | range  
+----+-----------+--------
+  2 | b         | 199999
+(1 row)
+
+10000 postgres@postgres=# SELECT * FROM child3;
+ id | childname | range  
+----+-----------+--------
+  3 | c         | 200000
+(1 row)
+```
+
+Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm qua tất cả các các bảng con và bảng master.   
+
+```sql   
+10000 postgres@postgres=# EXPLAIN (ANALYZE, VERBOSE) SELECT * FROM parent ;
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..106.50 rows=5101 width=20) (actual time=0.014..0.026 rows=3 loops=1)
+   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=44) (actual time=0.006..0.006 rows=0 loops=1)
+         Output: parent.id, parent.childname, parent.range
+   ->  Seq Scan on public.child1  (cost=0.00..27.00 rows=1700 width=20) (actual time=0.007..0.008 rows=1 loops=1)
+         Output: child1.id, child1.childname, child1.range
+   ->  Seq Scan on public.child2  (cost=0.00..27.00 rows=1700 width=20) (actual time=0.004..0.005 rows=1 loops=1)
+         Output: child2.id, child2.childname, child2.range
+   ->  Seq Scan on public.child3  (cost=0.00..27.00 rows=1700 width=20) (actual time=0.004..0.005 rows=1 loops=1)
+         Output: child3.id, child3.childname, child3.range
+ Planning Time: 0.237 ms
+ Execution Time: 0.061 ms
+(11 rows)
+```
+
+#### UPDATE dữ liệu   
+Như ví dụ bên dưới vì ta chưa tạo TRIGGER khi UPDATE bảng master. Nên dữ liệu UPDATE không nằm trong khoảng của ràng buộc CHECK sẽ gây ra lỗi. Nếu muốn khắc phục lỗi này ta phải định nghĩa thêm TRIGGER thực hiện điều hướng dữ liệu UPDATE tới các bảng con tương ứng.      
+
+```sql
+10000 postgres@postgres=# UPDATE parent SET range = 200000 WHERE range = 1;
+ERROR:  new row for relation "child1" violates check constraint "child1_range_check"
+DETAIL:  Failing row contains (1, a, 200000).
+10000 postgres@postgres=# UPDATE parent SET range = 2 WHERE range = 1;
+UPDATE 1
+10000 postgres@postgres=# 
+```
+
+## Declarative Partitioning (PostgreSQL 10 ~)    
+Nếu như ta phải thực hiện nhiều thao tác mới sử dụng được chức năng Partitioning sử dụng kế thừa như trên, thì ở sau phiên bản 10 ta chỉ đơn giản thực hiện các thao tác bên dưới là có thể sử dụng được.   
+1. Tạo bảng master với tuỳ chọn partitioning      
+2. Tạo bảng con tương ứng cho bảng master   
+
+### Tạo bảng master Declarative Partitioning   
+Chức năng Declarative Partitioning hỗ trợ các phương thức partitioning như sau:   
+* range (PostgreSQL 10~)
+  Chỉ định phạm vi giá trị cho cột khoá của mỗi bảng con   
+* list (PostgreSQL 10~)
+  Chỉ định danh sách giá trị cho cột khoá của mỗi bảng con  
+* hash (PostgreSQL 11~)  
+  Sử dụng hash để chỉ định giá trị cho cột khoá của mỗi bảng con   
+
+Ví dụ bên dưới mình sử dụng phương thức range (tương ứng với ví dụ ở [chức năng partitioning sử dụng kế thừa](#chức-năng-partitioning-sử-dụng-kế-thừa)).   
+  
+
+
 ```sql
 10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
 CREATE TABLE
