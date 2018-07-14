@@ -166,8 +166,28 @@ Chức năng Declarative Partitioning hỗ trợ các phương thức partitioni
   Sử dụng hash để chỉ định giá trị cho cột khoá của mỗi bảng con   
 
 Ví dụ bên dưới mình sử dụng phương thức range (tương ứng với ví dụ ở [chức năng partitioning sử dụng kế thừa](#chức-năng-partitioning-sử-dụng-kế-thừa)).   
-  
 
+```sql
+10000 postgres@postgres=# CREATE TABLE parent_pg10(id integer, name text, range bigint) PARTITION BY RANGE (range);
+CREATE TABLE
+```
+
+### Tạo bảng con tương ứng cho bảng master   
+
+```sql
+10000 postgres@postgres=# CREATE TABLE child1_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (0) TO (99999) ;
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child2_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (99999) TO (199999) ;
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child3_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (199999) TO (9223372036854775807) ;
+CREATE TABLE
+```
+
+### Thực hiện truy vấn  
+#### INSERT & SELECT dữ liệu 
+Ví dụ bên dưới INSERT 3 dòng dữ liệu thông qua bảng master và xác nhận dữ liệu đã được ghi vào các bảng con nhờ chức năng partitioning.   
+```sql
+10000 postgres@postgres=# INSERT INTO parent_pg10 VALUES (1,'a',1), (2,'b',199999), (3,'c',200000);
 
 ```sql
 10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
