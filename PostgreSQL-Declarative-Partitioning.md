@@ -79,6 +79,22 @@ CREATE FUNCTION
 CREATE TRIGGER
 ```
 
+Sau khi tạo được bảng con và TRIGGER cho bảng master. Bảng master sẽ có cấu trúc như bên dưới.  
+```sql
+10000 postgres@postgres=# \d+ parent
+                                    Table "public.parent"
+  Column   |  Type   | Collation | Nullable | Default | Storage  | Stats target | Description 
+-----------+---------+-----------+----------+---------+----------+--------------+-------------
+ id        | integer |           |          |         | plain    |              | 
+ childname | text    |           |          |         | extended |              | 
+ range     | bigint  |           |          |         | plain    |              | 
+Triggers:
+    insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child()
+Child tables: child1,
+              child2,
+              child3
+```
+
 ### Thực hiện truy vấn  
 #### INSERT & SELECT dữ liệu    
 Ví dụ bên dưới INSERT 3 dòng dữ liệu thông qua bảng master và xác nhận dữ liệu đã được ghi vào các bảng con nhờ TRIGGER đã định nghĩa.   
@@ -177,17 +193,131 @@ CREATE TABLE
 ```sql
 10000 postgres@postgres=# CREATE TABLE child1_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (0) TO (99999) ;
 CREATE TABLE
-10000 postgres@postgres=# CREATE TABLE child2_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (99999) TO (199999) ;
+10000 postgres@postgres=# CREATE TABLE child2_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (99999) TO (200000) ;
 CREATE TABLE
-10000 postgres@postgres=# CREATE TABLE child3_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (199999) TO (9223372036854775807) ;
+10000 postgres@postgres=# CREATE TABLE child3_pg10 PARTITION OF parent_pg10 FOR VALUES FROM (200000) TO (9223372036854775807) ;
 CREATE TABLE
+```
+
+Sau khi tạo được bảng con. Bảng master sẽ có cấu trúc như bên dưới.   
+```sql
+10000 postgres@postgres=# \d+ parent_pg10
+                                Table "public.parent_pg10"
+ Column |  Type   | Collation | Nullable | Default | Storage  | Stats target | Description 
+--------+---------+-----------+----------+---------+----------+--------------+-------------
+ id     | integer |           |          |         | plain    |              | 
+ name   | text    |           |          |         | extended |              | 
+ range  | bigint  |           |          |         | plain    |              | 
+Partition key: RANGE (range)
+Partitions: child1_pg10 FOR VALUES FROM ('0') TO ('99999'),
+            child2_pg10 FOR VALUES FROM ('99999') TO ('200000'),
+            child3_pg10 FOR VALUES FROM ('200000') TO ('9223372036854775807')
 ```
 
 ### Thực hiện truy vấn  
 #### INSERT & SELECT dữ liệu 
-Ví dụ bên dưới INSERT 3 dòng dữ liệu thông qua bảng master và xác nhận dữ liệu đã được ghi vào các bảng con nhờ chức năng partitioning.   
+Ví dụ bên dưới INSERT 3 dòng dữ liệu thông qua bảng master và xác nhận dữ liệu đã được ghi vào các bảng con nhờ chức năng Declarative Partitioning.   
 ```sql
 10000 postgres@postgres=# INSERT INTO parent_pg10 VALUES (1,'a',1), (2,'b',199999), (3,'c',200000);
+INSERT 0 3
+10000 postgres@postgres=# SELECT * FROM parent_pg10 ;
+ id | name | range  
+----+------+--------
+  1 | a    |      1
+  2 | b    | 199999
+  3 | c    | 200000
+(3 rows)
+
+10000 postgres@postgres=# SELECT * FROM child1_pg10 ;
+ id | name | range 
+----+------+-------
+  1 | a    |     1
+(1 row)
+
+10000 postgres@postgres=# SELECT * FROM child2_pg10 ;
+ id | name | range  
+----+------+--------
+  2 | b    | 199999
+(1 row)
+
+10000 postgres@postgres=# SELECT * FROM child3_pg10 ;
+ id | name | range  
+----+------+--------
+  3 | c    | 200000
+(1 row)
+
+```
+
+Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm qua tất cả các các bảng con và bảng master.  
+```sql
+10000 postgres@postgres=# EXPLAIN (VERBOSE, ANALYZE) SELECT * FROM parent_pg10 ;
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..80.85 rows=3390 width=44) (actual time=0.013..0.027 rows=3 loops=1)
+   ->  Seq Scan on public.child1_pg10  (cost=0.00..21.30 rows=1130 width=44) (actual time=0.011..0.012 rows=1 loops=1)
+         Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
+   ->  Seq Scan on public.child2_pg10  (cost=0.00..21.30 rows=1130 width=44) (actual time=0.005..0.005 rows=1 loops=1)
+         Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
+   ->  Seq Scan on public.child3_pg10  (cost=0.00..21.30 rows=1130 width=44) (actual time=0.005..0.005 rows=1 loops=1)
+         Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
+ Planning Time: 0.184 ms
+ Execution Time: 0.060 ms
+(9 rows)
+```
+
+#### UPDATE dữ liệu   
+Khác với partition sử dụng kế thừa, Declarative Partitioning tự động điều hướng dữ liệu UPDATE sang partition tương ứng mà không cần sử dụng TRIGGER.   
+```sql
+10000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
+UPDATE 1
+10000 postgres@postgres=# SELECT * FROM child3_pg10 ;
+ id | name | range  
+----+------+--------
+  3 | c    | 200000
+  1 | a    | 200001
+(2 rows)
+```
+
+### Performance 
+Như ví dụ bên dưới. Do có overhead bởi TRIGGER, Performance của INSERT giảm rõ rệt (~10 lần) khi sử dụng phương thức partitioning sử dụng kế thừa.   
+
+* Kết quả EXPLAIN sử dụng phương thức partitioning sử dụng kế thừa.   
+```sql
+10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) INSERT INTO parent SELECT generate_series(1,999999),'CHILD', random()*10000000;
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Insert on public.parent  (cost=0.00..17.52 rows=1000 width=44) (actual time=33340.724..33340.724 rows=0 loops=1)
+   ->  Subquery Scan on "*SELECT*"  (cost=0.00..17.52 rows=1000 width=44) (actual time=0.008..1278.986 rows=999999 loops=1)
+         Output: "*SELECT*".generate_series, 'CHILD'::text, "*SELECT*"."?column?_1"
+         ->  ProjectSet  (cost=0.00..5.02 rows=1000 width=44) (actual time=0.005..692.425 rows=999999 loops=1)
+               Output: generate_series(1, 999999), NULL::unknown, (random() * '10000000'::double precision)
+               ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1 loops=1)
+ Planning Time: 0.076 ms
+ Trigger insert_to_child_tg: time=31178.106 calls=999999
+ Execution Time: 33340.757 ms
+(9 rows)
+```
+
+* Kết quả EXPLAIN sử dụng phương thức Declarative Partitioning.   
+```sql
+10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) INSERT INTO parent_pg10 SELECT generate_series(1,999999),'CHILD', random()*10000000;
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Insert on public.parent_pg10  (cost=0.00..17.52 rows=1000 width=44) (actual time=3814.105..3814.105 rows=0 loops=1)
+   ->  Subquery Scan on "*SELECT*"  (cost=0.00..17.52 rows=1000 width=44) (actual time=0.011..646.356 rows=999999 loops=1)
+         Output: "*SELECT*".generate_series, 'CHILD'::text, "*SELECT*"."?column?_1"
+         ->  ProjectSet  (cost=0.00..5.02 rows=1000 width=44) (actual time=0.007..328.986 rows=999999 loops=1)
+               Output: generate_series(1, 999999), NULL::unknown, (random() * '10000000'::double precision)
+               ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.002 rows=1 loops=1)
+ Planning Time: 0.100 ms
+ Execution Time: 3814.203 ms
+(8 rows)
+```
+
+## Một số hạn chế của chức năng Declarative Partitioning   
+1. 
+
+
 
 ```sql
 10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
