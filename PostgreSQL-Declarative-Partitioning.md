@@ -76,7 +76,10 @@ CREATE FUNCTION
 10000 postgres@postgres=# CREATE TRIGGER insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child();
 CREATE TRIGGER
 ```
-  
+
+### Thực hiện truy vấn  
+
+ 
 ```sql
 10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
 CREATE TABLE
