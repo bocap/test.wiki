@@ -18,13 +18,65 @@
   Chức năng này cũng là một chức năng được được PostgreSQL đưa vào sớm từ phiên bản 8.1. Mặc dù có một số hạn chế overhead do phải thiết dựa trên trigger, nhưng chức năng này cũng được sử dụng rộng dãi cho tới nay. Từ phiên bản 10 PostgreSQL hỗ trợ phương thức partitioning mới, không dựa vào trigger nên có performance tốt và cách sử dụng đơn giản.
 
 ## Chức năng Partitioning của PostgreSQL trước phiên bản 10 (sử dụng chức năng kế thừa)   
-Ở các phiên bản trước của PostgreSQL 10, để sử dụng chức năng partitioning. Ta cần các bước sau.
+Ở các phiên bản trước của PostgreSQL 10, để sử dụng chức năng partitioning. Ta cần các bước tổng quan như sau.
 
-1. Tạo bảng master      
-2. Tạo các bảng con     
-3. Tạo TRIGGER cho bảng master   
+1. [Tạo bảng master](#tạo-bảng-master)
+2. [Tạo các bảng con](#tạo-các-bảng-con)
+3. [Tạo TRIGGER cho bảng master](#tạo-trigger-cho-bảng-master)   
 
+### Tạo bảng master   
 
+Ta tạo bảng master với các trường cần thiết.   
+Ở đây ta sử dụng cột range cho chức năng partitioning.   
+```sql
+10000 postgres@postgres=# CREATE TABLE parent(id integer, childname text, range bigint);
+CREATE TABLE
+```
+
+### Tạo các bảng con   
+Bạn có thể định nghĩa số lượng bảng con tuỳ ý theo thiết kế hệ thống của bạn. Nhưng community khuyến cáo không nên sử dụng quá 100 bảng con.    
+Ví dụ bên dưới mình tạo 3 bảng con kế thừa bảng master.   
+Ở đây mình sử dụng ràng buộc CHECK dữ liệu, để bảng con tương ứng chỉ chứa những giá trị cho phép.    
+
+```sql
+10000 postgres@postgres=# CREATE TABLE child1(check(range <= 99999)) inherits(parent);
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child2(check(range > 99999 and range <= 199999)) inherits(parent);
+CREATE TABLE
+10000 postgres@postgres=# CREATE TABLE child3(check(range > 199999)) inherits(parent);
+CREATE TABLE
+10000 postgres@postgres=#
+```
+
+### Tạo TRIGGER cho bảng master   
+Mặc định khi tạo table con ta đã có thể sử dụng chức năng partitioning để truy suất dữ liệu các bảng con thông qua bảng master. Nhưng để insert dữ liệu tới các bảng con thông qua bảng master ta phải sử dụng chức năng TRIGGER của PostgreSQL.    
+Ví dụ bên dưới thực hiện:
+* Tạo hàm TRIGGER insert_to_child cho phép kiểm tra dữ liệu INSERT và, thực hiện INSERT vào các bảng con tương ứng mà không thực hiện INSERT trên bảng master (`return NULL;`).   
+* Sử dụng hàm insert_to_child đã định nghĩa để tạo TRIGGER cho bảng master trước khi INSERT dữ liệu.   
+
+```sql
+10000 postgres@postgres=# CREATE OR REPLACE FUNCTION insert_to_child () RETURNS TRIGGER
+AS 
+$$ 
+BEGIN
+    IF (NEW.range <= 99999) THEN
+        INSERT INTO child1 VALUES (NEW.*);
+    ELSIF (NEW.range > 99999 AND NEW.range <= 199999) THEN
+        INSERT INTO child2 VALUES (NEW.*);
+    ELSIF (NEW.range > 199999) THEN
+        INSERT INTO child3 VALUES (NEW.*);
+    ELSE
+        RAISE EXCEPTION 'out of range';
+    END IF;
+    RETURN NULL;
+END;
+$$
+LANGUAGE PLPGSQL;
+CREATE FUNCTION
+10000 postgres@postgres=# CREATE TRIGGER insert_to_child_tg BEFORE INSERT ON parent FOR EACH ROW EXECUTE PROCEDURE insert_to_child();
+CREATE TRIGGER
+```
+  
 ```sql
 10000 postgres@postgres=# CREATE TABLE parent(id integer, name text, birthday date);
 CREATE TABLE
