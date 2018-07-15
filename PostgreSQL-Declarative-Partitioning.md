@@ -149,24 +149,25 @@ INSERT 0 0
 (1 row)
 ```
 
-Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm qua tất cả các các bảng con và bảng master.   
+Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm các các bảng con chứa dữ liệu tương ứng và bảng master.   
 
 ```sql   
-10000 postgres@postgres=# EXPLAIN (ANALYZE, VERBOSE) SELECT * FROM parent ;
-                                                    QUERY PLAN                                                    
-------------------------------------------------------------------------------------------------------------------
- Append  (cost=0.00..106.50 rows=5101 width=20) (actual time=0.014..0.026 rows=3 loops=1)
-   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=44) (actual time=0.006..0.006 rows=0 loops=1)
+11000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent WHERE range IN (1,199999);
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..48.37 rows=23 width=44) (actual time=0.028..0.039 rows=2 loops=1)
+   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=44) (actual time=0.011..0.011 rows=0 loops=1)
          Output: parent.id, parent.childname, parent.range
-   ->  Seq Scan on public.child1  (cost=0.00..27.00 rows=1700 width=20) (actual time=0.007..0.008 rows=1 loops=1)
+         Filter: (parent.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child1  (cost=0.00..24.12 rows=11 width=44) (actual time=0.015..0.016 rows=1 loops=1)
          Output: child1.id, child1.childname, child1.range
-   ->  Seq Scan on public.child2  (cost=0.00..27.00 rows=1700 width=20) (actual time=0.004..0.005 rows=1 loops=1)
+         Filter: (child1.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child2  (cost=0.00..24.12 rows=11 width=44) (actual time=0.008..0.009 rows=1 loops=1)
          Output: child2.id, child2.childname, child2.range
-   ->  Seq Scan on public.child3  (cost=0.00..27.00 rows=1700 width=20) (actual time=0.004..0.005 rows=1 loops=1)
-         Output: child3.id, child3.childname, child3.range
- Planning Time: 0.237 ms
- Execution Time: 0.061 ms
-(11 rows)
+         Filter: (child2.range = ANY ('{1,199999}'::bigint[]))
+ Planning Time: 1.433 ms
+ Execution Time: 0.082 ms
+(12 rows)
 ```
 
 #### UPDATE dữ liệu   
@@ -264,18 +265,18 @@ INSERT 0 3
 
 Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm qua tất cả các các bảng con và bảng master.  
 ```sql
-10000 postgres@postgres=# EXPLAIN (VERBOSE, ANALYZE) SELECT * FROM parent_pg10 ;
-                                                      QUERY PLAN                                                       
------------------------------------------------------------------------------------------------------------------------
- Append  (cost=0.00..80.85 rows=3390 width=44) (actual time=0.013..0.027 rows=3 loops=1)
-   ->  Seq Scan on public.child1_pg10  (cost=0.00..21.30 rows=1130 width=44) (actual time=0.011..0.012 rows=1 loops=1)
+10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent_pg10 WHERE range IN (1,199999);
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..48.36 rows=22 width=44) (actual time=0.028..0.041 rows=2 loops=1)
+   ->  Seq Scan on public.child1_pg10  (cost=0.00..24.12 rows=11 width=44) (actual time=0.027..0.028 rows=1 loops=1)
          Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
-   ->  Seq Scan on public.child2_pg10  (cost=0.00..21.30 rows=1130 width=44) (actual time=0.005..0.005 rows=1 loops=1)
+         Filter: (child1_pg10.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child2_pg10  (cost=0.00..24.12 rows=11 width=44) (actual time=0.010..0.010 rows=1 loops=1)
          Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
-   ->  Seq Scan on public.child3_pg10  (cost=0.00..21.30 rows=1130 width=44) (actual time=0.005..0.005 rows=1 loops=1)
-         Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
- Planning Time: 0.184 ms
- Execution Time: 0.060 ms
+         Filter: (child2_pg10.range = ANY ('{1,199999}'::bigint[]))
+ Planning Time: 1.352 ms
+ Execution Time: 0.099 ms
 (9 rows)
 ```
 
