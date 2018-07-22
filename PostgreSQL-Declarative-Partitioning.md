@@ -339,14 +339,14 @@ SET
 ```
 
 #### UPDATE dữ liệu  
-Ở phiên bản PostgreSQL 10, cũng giống như với partitioning sử dụng kế thừa, câu lệnh UPDATE thất bại nếu dữ liệu mới cho cột key nằm ở partition khác.  
+* Ở phiên bản PostgreSQL 10, cũng giống như với partitioning sử dụng kế thừa, câu lệnh UPDATE thất bại nếu dữ liệu mới cho cột key nằm ở partition khác.  
 ```sql
 10000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
 ERROR:  new row for relation "child1_pg10" violates partition constraint
 DETAIL:  Failing row contains (1, a, 200001).
 ```
 
-Ở phiên bản PostgreSQL 11, hạn chế bên trên đã được loại bỏ, dữ liệu tự động điều hướng sang partition tương ứng.   
+* Ở phiên bản PostgreSQL 11, hạn chế bên trên đã được loại bỏ, dữ liệu tự động điều hướng sang partition tương ứng.   
 ```sql
 11000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
 UPDATE 1
@@ -358,7 +358,7 @@ UPDATE 1
 (2 rows)
 ```
 
-Nhưng vẫn còn một số giới hạn chức năng này, vui lòng xem mục hạn chế ở cuối bài viết này.  
+> Ở trường hợp dữ liệu đồng thời được update trên một cột key, có thể xảy ra lỗi, vui lòng xem mục hạn chế ở cuối bài viết này.  
 
 ### Performance 
 Như ví dụ bên dưới. Do có overhead bởi TRIGGER, Performance của INSERT giảm rõ rệt (~10 lần) khi sử dụng phương thức partitioning sử dụng kế thừa.   
@@ -410,15 +410,70 @@ ERROR:  multiple primary keys for table "child1_pg10" are not allowed
 ERROR:  there is no unique constraint matching given keys for referenced table "child1"
 ```
 
-3. Cập nhật dữ liệu sang partition khác   
-  Ở phiên bản PostgreSQL 10, Declarative Partitioning không hỗ trợ lệnh UPDATE chuyển dữ liệu từ partition này qua partition khác.  
+3. Cập nhật dữ liệu sang partition khác (hạn chế ở phiên bản `PostgreSQL 10`, đã được fixed ở phiên bản 11)    
+* Ở phiên bản PostgreSQL 10, Declarative Partitioning không hỗ trợ lệnh UPDATE chuyển dữ liệu từ partition này qua partition khác.  
 ```sql
 10000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
 ERROR:  new row for relation "child1_pg10" violates partition constraint
 DETAIL:  Failing row contains (1, a, 200001).
 ```
 
-  Phiên bản PostgreSQL 11 đã loại bỏ được hạn chế bên trên, nhưng có thêm hạn chế 
+* Phiên bản PostgreSQL 11 đã loại bỏ được hạn chế bên trên, nhưng nếu dữ liệu đang được chuyển qua partition khác, cùng lúc đó có lệnh UPDATE đối với dữ liệu tương ứng sẽ có thể xảy ra lỗi như bên dưới.  
+
+```sql
+11000 postgres@postgres=#* update parent_pg10 SET range = 1000;
+ERROR:  tuple to be updated was already moved to another partition due to concurrent update
+```
+
+4. Không hỗ trợ ON CONFLICT (hạn chế ở phiên bản `PostgreSQL 10`, đã được fixed ở phiên bản 11)  
+
+* Ở phiên bản 10 Declarative Partitioning không hỗ trợ cấu trúc ON CONFLICT.  
+```sql
+10000 postgres@postgres=# insert into parent_pg10 values(1,'a',1) on conflict do nothing;
+ERROR:  ON CONFLICT clause is not supported with partitioned tables
+```
+
+* Hạn chế này đã được fixed tại phiên bản 11.  
+```sql
+11000 postgres@postgres=#* into parent_pg10 values(1,'a',1) on conflict do nothing;
+INSERT 0 0
+```
+
+5. TRIGGER mức độ dòng dữ liệu phải được định nghĩa ở bảng con, vì bảng cha không chứa dữ liệu.  
+
+6. Bảng con của một bảng master không thể có cả bảng cố định và bảng tạm thời (temp table).  
+ 
+```sql
+11000 postgres@postgres=# CREATE temp TABLE child3_pg11 PARTITION OF parent_pg10 FOR VALUES FROM (200000) TO (9223372036854775807) ;
+ERROR:  cannot create a temporary relation as partition of permanent relation "parent_pg10"
+```
+
+7. Không hỗ trợ full cho postgres_fdw (hạn chế ở phiên bản `PostgreSQL 10`, đã được fixed ở phiên bản 11).     
+
+Ta có thể sử dụng chức năng partitioning table kết hợp với postgres_fdw để scale out hệ thống như bên dưới ở phiên bản PostgreSQL 11.  
+Ở phiên bản 10 có thể cấu hình được hệ thống bên dưới, nhưng hệ thống chưa hỗ trợ hoàn toàn các câu lệnh SQL cho postgres_fdw.     
+Hệ thống ví dụ bên dưới, sử dụng chức năng partitioning với 2 bảng con, 2 bảng con này tiếp tục được đồng bộ sang các DB install khác thông qua chức năng postgres_fdw.  
+
+
+```
+=======================================
+DB install 1:       Bảng master
+                        |
+               --- partitioning ---
+                |                |
+            bảng con 1      bảng con 2
+                |                |
+================|==postgres_fdw==|======
+DB install 2:   |                |
+             bảng con 1          |
+================|==postgres_fdw==|======
+DB install 3:                    |
+                            bảng con 2
+=======================================
+```
+# Kết luận  
+Cùng với chức năng logical replication, chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10  được coi là một bước tiến mới của PostgreSQL.  
+Chức năng Declarative Partitioning kết hợp với postgres_fdw có thể là nền tảng cho chức năng sharding của PostgreSQL sau này. 
 
 
 
