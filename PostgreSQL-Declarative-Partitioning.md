@@ -50,7 +50,8 @@ CREATE TABLE
 ### Tạo các bảng con   
 Bạn có thể định nghĩa số lượng bảng con tuỳ ý theo thiết kế hệ thống của bạn. Nhưng community khuyến cáo không nên sử dụng quá 100 bảng con.    
 Ví dụ bên dưới mình tạo 3 bảng con kế thừa bảng master.   
-Ở đây mình sử dụng ràng buộc CHECK dữ liệu, để bảng con tương ứng chỉ chứa những giá trị cho phép. Khi tham chiếu dữ liệu bảng cha, PostgreSQL có thể dựa vào ràng buộc CHECK của bảng con để loại trừ tham chiếu tới các bảng con không cần thiết.     
+Ở đây mình sử dụng ràng buộc CHECK dữ liệu, để bảng con tương ứng chỉ chứa những giá trị cho phép.  
+Khi tham chiếu dữ liệu bảng cha, PostgreSQL có thể dựa vào ràng buộc CHECK của bảng con để bỏ qua tham chiếu tới các bảng con không cần thiết.     
 
 ```sql
 10000 postgres@postgres=# CREATE TABLE child1(check(range <= 99999)) inherits(parent);
@@ -296,7 +297,7 @@ INSERT 0 3
 
 ```
 
-Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm qua các bảng con chứa dữ liệu tương ứng (bảng master không chứa dữ liệu).  
+Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Mặc định dữ liệu được tìm kiếm qua các bảng con chứa dữ liệu tương ứng (bảng master không chứa dữ liệu).  
 ```sql
 10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent_pg10 WHERE range IN (1,199999);
                                                      QUERY PLAN                                                      
@@ -313,18 +314,51 @@ Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. D�
 (9 rows)
 ```
 
-#### UPDATE dữ liệu   
-Khác với partition sử dụng kế thừa, Declarative Partitioning tự động điều hướng dữ liệu UPDATE sang partition tương ứng mà không cần sử dụng TRIGGER.   
+Cũng giống với chức năng partitioning sử dụng kết thừa. Sau khi set tham số constraint_exclusion sang off, dữ liệu được tìm kiếm trên tất cả các bảng.  
+> Ở phiên bản PostgreSQL 11 tham số constraint_exclusion có độ ưu tiên không bằng tham số enable_partition_pruning, nên muốn thiết lập scan trên toàn bộ bảng con ta phải thiết lập tham số enable_partition_pruning sang **``off`**  
+```sql
+10000 postgres@postgres=# set constraint_exclusion to off;
+SET
+10000 postgres@postgres=# set constraint_EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent_pg10 WHERE range IN (1,199999);
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..26.15 rows=13 width=44) (actual time=0.017..0.046 rows=2 loops=1)
+   ->  Seq Scan on public.child1_pg10  (cost=0.00..1.01 rows=1 width=44) (actual time=0.016..0.017 rows=1 loops=1)
+         Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
+         Filter: (child1_pg10.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child2_pg10  (cost=0.00..1.01 rows=1 width=44) (actual time=0.007..0.007 rows=1 loops=1)
+         Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
+         Filter: (child2_pg10.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child3_pg10  (cost=0.00..24.12 rows=11 width=44) (actual time=0.020..0.020 rows=0 loops=1)
+         Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
+         Filter: (child3_pg10.range = ANY ('{1,199999}'::bigint[]))
+         Rows Removed by Filter: 1
+ Planning time: 0.278 ms
+ Execution time: 0.090 ms
+(13 rows)
+```
+
+#### UPDATE dữ liệu  
+Ở phiên bản PostgreSQL 10, cũng giống như với partitioning sử dụng kế thừa, câu lệnh UPDATE thất bại nếu dữ liệu mới cho cột key nằm ở partition khác.  
 ```sql
 10000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
+ERROR:  new row for relation "child1_pg10" violates partition constraint
+DETAIL:  Failing row contains (1, a, 200001).
+```
+
+Ở phiên bản PostgreSQL 11, hạn chế bên trên đã được loại bỏ, dữ liệu tự động điều hướng sang partition tương ứng.   
+```sql
+11000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
 UPDATE 1
-10000 postgres@postgres=# SELECT * FROM child3_pg10 ;
+11000 postgres@postgres=# SELECT * FROM child3_pg10 ;
  id | name | range  
 ----+------+--------
   3 | c    | 200000
   1 | a    | 200001
 (2 rows)
 ```
+
+Nhưng vẫn còn một số giới hạn chức năng này, vui lòng xem mục hạn chế ở cuối bài viết này.  
 
 ### Performance 
 Như ví dụ bên dưới. Do có overhead bởi TRIGGER, Performance của INSERT giảm rõ rệt (~10 lần) khi sử dụng phương thức partitioning sử dụng kế thừa.   
@@ -370,11 +404,22 @@ ERROR:  multiple primary keys for table "child1_pg10" are not allowed
 ```
 
 2. Không hỗ trợ khoá ngoại lai   
-Không hỗ hợ Primary Key đồng nghĩa với không hỗ trợ khoá ngoại lai tham chiếu tới cột khoá.  
+  Không hỗ hợ Primary Key đồng nghĩa với không hỗ trợ khoá ngoại lai tham chiếu tới cột khoá.  
 ```sql
 10000 postgres@postgres=# create table grand_child(id integer, name text, range bigint references child1(range));
 ERROR:  there is no unique constraint matching given keys for referenced table "child1"
 ```
+
+3. Cập nhật dữ liệu sang partition khác   
+  Ở phiên bản PostgreSQL 10, Declarative Partitioning không hỗ trợ lệnh UPDATE chuyển dữ liệu từ partition này qua partition khác.  
+```sql
+10000 postgres@postgres=# UPDATE parent_pg10 SET range = 200001 WHERE range = 1;
+ERROR:  new row for relation "child1_pg10" violates partition constraint
+DETAIL:  Failing row contains (1, a, 200001).
+```
+
+  Phiên bản PostgreSQL 11 đã loại bỏ được hạn chế bên trên, nhưng có thêm hạn chế 
+
 
 
 ```sql
