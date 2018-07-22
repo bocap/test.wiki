@@ -50,7 +50,7 @@ CREATE TABLE
 ### Tạo các bảng con   
 Bạn có thể định nghĩa số lượng bảng con tuỳ ý theo thiết kế hệ thống của bạn. Nhưng community khuyến cáo không nên sử dụng quá 100 bảng con.    
 Ví dụ bên dưới mình tạo 3 bảng con kế thừa bảng master.   
-Ở đây mình sử dụng ràng buộc CHECK dữ liệu, để bảng con tương ứng chỉ chứa những giá trị cho phép.    
+Ở đây mình sử dụng ràng buộc CHECK dữ liệu, để bảng con tương ứng chỉ chứa những giá trị cho phép. Khi tham chiếu dữ liệu bảng cha, PostgreSQL có thể dựa vào ràng buộc CHECK của bảng con để loại trừ tham chiếu tới các bảng con không cần thiết.     
 
 ```sql
 10000 postgres@postgres=# CREATE TABLE child1(check(range <= 99999)) inherits(parent);
@@ -149,10 +149,10 @@ INSERT 0 0
 (1 row)
 ```
 
-Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm các các bảng con chứa dữ liệu tương ứng và bảng master.   
+Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. Dữ liệu được tìm kiếm ở các bảng con chứa dữ liệu tương ứng và bảng master.   
 
 ```sql   
-11000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent WHERE range IN (1,199999);
+10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent WHERE range IN (1,199999);
                                                    QUERY PLAN                                                   
 ----------------------------------------------------------------------------------------------------------------
  Append  (cost=0.00..48.37 rows=23 width=44) (actual time=0.028..0.039 rows=2 loops=1)
@@ -168,6 +168,39 @@ Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. D�
  Planning Time: 1.433 ms
  Execution Time: 0.082 ms
 (12 rows)
+
+10000 postgres@postgres=# show constraint_exclusion ;
+ constraint_exclusion 
+----------------------
+ partition
+(1 row)
+```
+
+PostgreSQL bỏ qua tìm kiếm dữ liệu dựa vào ràng buộc CHECK thông qua tham số constraint_exclusion. Nếu tham số này thiết lập là **`on`** hoặc **`partition`**, PostgreSQL sẽ sử dụng ràng buộc CHECK để bỏ qua tìm kiếm ở bảng con không cần thiết.  
+Ví dụ bên dưới khi set constraint_exclusion sang off, PostgreSQL scan tất cả các bảng con.     
+```sql
+10000 postgres@postgres=# set constraint_exclusion TO off;
+SET
+10000 postgres@postgres=# set constraint_EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent WHERE range IN (1,199999);
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..72.55 rows=34 width=44) (actual time=0.021..0.053 rows=2 loops=1)
+   ->  Seq Scan on public.parent  (cost=0.00..0.00 rows=1 width=44) (actual time=0.006..0.006 rows=0 loops=1)
+         Output: parent.id, parent.childname, parent.range
+         Filter: (parent.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child1  (cost=0.00..24.12 rows=11 width=44) (actual time=0.013..0.014 rows=1 loops=1)
+         Output: child1.id, child1.childname, child1.range
+         Filter: (child1.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child2  (cost=0.00..24.12 rows=11 width=44) (actual time=0.007..0.007 rows=1 loops=1)
+         Output: child2.id, child2.childname, child2.range
+         Filter: (child2.range = ANY ('{1,199999}'::bigint[]))
+   ->  Seq Scan on public.child3  (cost=0.00..24.12 rows=11 width=44) (actual time=0.022..0.022 rows=0 loops=1)
+         Output: child3.id, child3.childname, child3.range
+         Filter: (child3.range = ANY ('{1,199999}'::bigint[]))
+         Rows Removed by Filter: 1
+ Planning Time: 0.299 ms
+ Execution Time: 0.128 ms
+(16 rows)
 ```
 
 #### UPDATE dữ liệu   
@@ -330,8 +363,18 @@ Như ví dụ bên dưới. Do có overhead bởi TRIGGER, Performance của INS
 ```
 
 ## Một số hạn chế và chú ý liên quan tới chức năng Declarative Partitioning   
-1. 
+1. Không hỗ trợ Primary Key cho cột khoá   
+```sql
+10000 postgres@postgres=# alter table child1_pg10 add primary key (range);
+ERROR:  multiple primary keys for table "child1_pg10" are not allowed
+```
 
+2. Không hỗ trợ khoá ngoại lai   
+Không hỗ hợ Primary Key đồng nghĩa với không hỗ trợ khoá ngoại lai tham chiếu tới cột khoá.  
+```sql
+10000 postgres@postgres=# create table grand_child(id integer, name text, range bigint references child1(range));
+ERROR:  there is no unique constraint matching given keys for referenced table "child1"
+```
 
 
 ```sql
