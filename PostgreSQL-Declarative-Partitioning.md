@@ -182,7 +182,7 @@ Ví dụ bên dưới khi set constraint_exclusion sang off, PostgreSQL scan t�
 ```sql
 10000 postgres@postgres=# set constraint_exclusion TO off;
 SET
-10000 postgres@postgres=# set constraint_EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent WHERE range IN (1,199999);
+10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) SELECT * FROM parent WHERE range IN (1,199999);
                                                    QUERY PLAN                                                   
 ----------------------------------------------------------------------------------------------------------------
  Append  (cost=0.00..72.55 rows=34 width=44) (actual time=0.021..0.053 rows=2 loops=1)
@@ -315,7 +315,8 @@ Như kết quả EXPLAIN của câu lệnh SELECT bảng master bên dưới. M�
 ```
 
 Cũng giống với chức năng partitioning sử dụng kết thừa. Sau khi set tham số constraint_exclusion sang off, dữ liệu được tìm kiếm trên tất cả các bảng.  
-> Ở phiên bản PostgreSQL 11 tham số constraint_exclusion có độ ưu tiên không bằng tham số enable_partition_pruning, nên muốn thiết lập scan trên toàn bộ bảng con ta phải thiết lập tham số enable_partition_pruning sang **``off`**  
+> Ở phiên bản PostgreSQL 11, PostgreSQL không sử dụng exclusion constraint cho việc loại trừ tìm kiếm dữ liệu bảng con không cần thiết (prunning), nên tham số constraint_exclusion không có hiệu lực, thay vào đó ta sử dụng tham số enable_partition_pruning.
+  
 ```sql
 10000 postgres@postgres=# set constraint_exclusion to off;
 SET
@@ -471,6 +472,12 @@ DB install 3:                    |
                             bảng con 2
 =======================================
 ```
+
+## Những thay đổi ở phiên bản PostgreSQL 11  
+Ở phiên bản PostgreSQL 11, có 2 cải thiện chính như bên dưới.  
+* Faster partition pruning
+* Partition Pruning at Execution Time
+
 # Kết luận  
 Cùng với chức năng logical replication, chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10  được coi là một bước tiến mới của PostgreSQL.  
 Chức năng Declarative Partitioning kết hợp với postgres_fdw có thể là nền tảng cho chức năng sharding của PostgreSQL sau này. 
