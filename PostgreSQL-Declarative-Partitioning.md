@@ -382,7 +382,7 @@ Như ví dụ bên dưới. Do có overhead bởi TRIGGER, Performance của INS
 ```
 
 * Kết quả EXPLAIN sử dụng phương thức Declarative Partitioning.   
-```sql
+```sql  
 10000 postgres@postgres=# EXPLAIN (ANALYZE,VERBOSE) INSERT INTO parent_pg10 SELECT generate_series(1,999999),'CHILD', random()*10000000;
                                                         QUERY PLAN                                                         
 ---------------------------------------------------------------------------------------------------------------------------
@@ -474,13 +474,13 @@ DB install 3:                    |
 ```
 
 ## Những thay đổi ở phiên bản PostgreSQL 11  
-Ở phiên bản PostgreSQL 11, có 3 cải thiện chính như bên dưới.  
-* Faster partition pruning  
+Ở phiên bản PostgreSQL 11, có 3 cải thiện chính như bên dưới.    
+### Faster partition pruning   
   Ở phiên bản 10 PostgreSQL sử dụng constraint_exclusion để bỏ qua partition không cần thiết. Việc loại bỏ này thực hiện bởi sử dụng giá trị ở WHERE clause rồi so sánh với các metadata của từng partition. Phiên bản 11 không sử dụng constraint_exclusion nữa mà thực hiện tìm kiếm trực tiếp tới partition cần thiết làm tăng performance.   
-* Partition Pruning at Execution Time   
+### Partition Pruning at Execution Time    
   Phiên bản 10 thực hiện bỏ qua partition không cần thiết (prunning) ở giai đoạn planning. Nếu chỉ thực hiện ở giai đoạn này, PostgreSQL sẽ không thể thực hiện prunning được những câu lệnh có truy vấn phụ như ví dụ bên dưới.
 
-  * Ở phiên bản 10, PostgreSQL thực hiện scan trên tất cả các bảng con khi biểu thức tìm kiếm là một truy vấn phụ vì truy vấn chưa được thực thi ở giai đoạn planning.    
+* Ở phiên bản 10, PostgreSQL thực hiện scan trên tất cả các bảng con khi biểu thức tìm kiếm là một truy vấn phụ vì truy vấn chưa được thực thi ở giai đoạn planning.    
 ```sql
 10000 postgres@postgres=# explain (analyze, verbose) select * from parent_pg10 where range = (select id from temp);
                                                         QUERY PLAN                                                         
@@ -505,7 +505,7 @@ DB install 3:                    |
  Execution time: 210.785 ms
 (18 rows)
 ```
-  * PostgreSQL 11 thực hiện prunning khi thực thi truy vấn. Nên có thể đối ứng cả truy vấn phụ.  
+* PostgreSQL 11 thực hiện prunning khi thực thi truy vấn. Nên có thể đối ứng cả truy vấn phụ.  
 ```sql
 11000 postgres@postgres=# explain (analyze, verbose) select * from parent_pg10 where range = (select id from temp);
                                                      QUERY PLAN                                                      
@@ -531,16 +531,17 @@ DB install 3:                    |
 
 > Như đã nói ở trên. Do PostgreSQL 10 không sử dụng exclusion constraint để bỏ qua partition không cần thiết, nên tham số constraint_exclusion không có hiệu lực đối với Declarative Partitioning trên phiên bản 11, thay vào đó là parameter enable_partition_pruning (mặc định là on).  
 
-* Ngoài kiểu range và list ở PostgreSQL 10, PostgreSQL 10 hỗ trợ thêm partitioning kiểu hash  
+### Hỗ trợ hash partitioning  
+  Ngoài kiểu range và list ở PostgreSQL 10, PostgreSQL 11 hỗ trợ thêm partitioning kiểu hash.  
   Thông qua hàm hash của PostgreSQL, dữ liệu INSERT vào cột khoá (cột partitioning) sẽ được điều hướng tới bảng con tương ứng.  
   
-  Ví dụ:
-  * Tạo bảng master   
+Ví dụ:
+* Tạo bảng master   
 ```sql
 11000 postgres@postgres=# create table parent_hash(id name, child text, hashval text) partition by hash (hashval);
 CREATE TABLE
 ```
-  * Tạo bảng con 
+* Tạo bảng con  
     Modulus có thể hiểu là số lượng partition cho bảng master. Remainder là số dư khi chia hash của giá trị INSERT vào cho số Modulus tương ứng.  
 ```sql
 11000 postgres@postgres=# create table child1_hash partition of parent_hash for values with (modulus 3, remainder 0);
@@ -550,7 +551,7 @@ CREATE TABLE
 11000 postgres@postgres=# create table child3_hash partition of parent_hash for values with (modulus 3, remainder 2);
 CREATE TABLE
 ```
-  * Thực hiện truy vấn  
+* Thực hiện truy vấn  
 ```sql
 11000 postgres@postgres=# explain (analyze, verbose) insert into parent_hash select generate_series(1,10000000),'child',random()::text;
                                                            QUERY PLAN                                                           
