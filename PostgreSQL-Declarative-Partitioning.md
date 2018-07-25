@@ -474,9 +474,71 @@ DB install 3:                    |
 ```
 
 ## Những thay đổi ở phiên bản PostgreSQL 11  
-Ở phiên bản PostgreSQL 11, có 2 cải thiện chính như bên dưới.  
-* Faster partition pruning
-* Partition Pruning at Execution Time
+Ở phiên bản PostgreSQL 11, có 3 cải thiện chính như bên dưới.  
+* Faster partition pruning  
+  Ở phiên bản 10 PostgreSQL sử dụng constraint_exclusion để bỏ qua partition không cần thiết. Việc loại bỏ này thực hiện bởi sử dụng giá trị ở WHERE clause rồi so sánh với các metadata của từng partition. Phiên bản 11 không sử dụng constraint_exclusion nữa mà thực hiện tìm kiếm trực tiếp tới partition cần thiết làm tăng performance.   
+* Partition Pruning at Execution Time   
+  Phiên bản 10 thực hiện bỏ qua partition không cần thiết (prunning) ở giai đoạn planning. Nếu chỉ thực hiện ở giai đoạn này, PostgreSQL sẽ không thể thực hiện prunning được những câu lệnh có truy vấn phụ như ví dụ bên dưới.
+
+  * Ở phiên bản 10, PostgreSQL thực hiện scan trên tất cả các bảng con khi biểu thức tìm kiếm là một truy vấn phụ vì truy vấn chưa được thực thi ở giai đoạn planning.    
+```sql
+10000 postgres@postgres=# explain (analyze, verbose) select * from parent_pg10 where range = (select id from temp);
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=35.50..19111.50 rows=3 width=18) (actual time=210.733..210.733 rows=0 loops=1)
+   InitPlan 1 (returns $0)
+     ->  Seq Scan on public.temp  (cost=0.00..35.50 rows=2550 width=4) (actual time=0.006..0.007 rows=1 loops=1)
+           Output: temp.id
+   ->  Seq Scan on public.child1_pg10  (cost=0.00..192.64 rows=1 width=18) (actual time=3.033..3.033 rows=0 loops=1)
+         Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
+         Filter: (child1_pg10.range = $0)
+         Rows Removed by Filter: 10051
+   ->  Seq Scan on public.child2_pg10  (cost=0.00..192.30 rows=1 width=18) (actual time=2.420..2.420 rows=0 loops=1)
+         Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
+         Filter: (child2_pg10.range = $0)
+         Rows Removed by Filter: 10024
+   ->  Seq Scan on public.child3_pg10  (cost=0.00..18691.06 rows=1 width=18) (actual time=205.277..205.277 rows=0 loops=1)
+         Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
+         Filter: (child3_pg10.range = $0)
+         Rows Removed by Filter: 979925
+ Planning time: 0.287 ms
+ Execution time: 210.785 ms
+(18 rows)
+```
+  * PostgreSQL 11 thực hiện prunning khi thực thi truy vấn. Nên có thể đối ứng cả truy vấn phụ.  
+```sql
+11000 postgres@postgres=# explain (analyze, verbose) select * from parent_pg10 where range = (select id from temp);
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1035.50..12658.20 rows=3 width=18) (actual time=13.043..13.043 rows=0 loops=1)
+   Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
+   Workers Planned: 2
+   Params Evaluated: $0
+   Workers Launched: 2
+   InitPlan 1 (returns $0)
+     ->  Seq Scan on public.temp  (cost=0.00..35.50 rows=2550 width=4) (actual time=0.011..0.013 rows=1 loops=1)
+           Output: temp.id
+   ->  Parallel Append  (cost=0.00..11622.40 rows=3 width=18) (actual time=1.355..1.355 rows=0 loops=3)
+         Worker 0: actual time=0.070..0.070 rows=0 loops=1
+         Worker 1: actual time=0.035..0.035 rows=0 loops=1
+         ->  Parallel Seq Scan on public.child3_pg10  (cost=0.00..11345.78 rows=1 width=18) (never executed)
+               Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
+               Filter: (child3_pg10.range = $0)
+         ->  Parallel Seq Scan on public.child1_pg10  (cost=0.00..138.90 rows=1 width=18) (actual time=3.923..3.923 rows=0 loops=1)
+               Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
+               Filter: (child1_pg10.range = $0)
+               Rows Removed by Filter: 10051
+         ->  Parallel Seq Scan on public.child2_pg10  (cost=0.00..137.71 rows=1 width=18) (never executed)
+               Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
+               Filter: (child2_pg10.range = $0)
+ Planning Time: 0.529 ms
+ Execution Time: 14.100 ms
+(23 rows)
+``` 
+
+> Như đã nói ở trên. Do PostgreSQL 10 không sử dụng exclusion constraint để bỏ qua partition không cần thiết, nên tham số constraint_exclusion không có hiệu lực đối với Declarative Partitioning trên phiên bản 11, thay vào đó là parameter enable_partition_pruning (mặc định là on).  
+
+* Ngoài kiểu range và list ở PostgreSQL 10, PostgreSQL 10 hỗ trợ thêm partitioning kiểu hash  
 
 # Kết luận  
 Cùng với chức năng logical replication, chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10  được coi là một bước tiến mới của PostgreSQL.  
