@@ -508,41 +508,172 @@ DB install 3:                    |
   * PostgreSQL 11 thực hiện prunning khi thực thi truy vấn. Nên có thể đối ứng cả truy vấn phụ.  
 ```sql
 11000 postgres@postgres=# explain (analyze, verbose) select * from parent_pg10 where range = (select id from temp);
-                                                             QUERY PLAN                                                             
-------------------------------------------------------------------------------------------------------------------------------------
- Gather  (cost=1035.50..12658.20 rows=3 width=18) (actual time=13.043..13.043 rows=0 loops=1)
-   Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
-   Workers Planned: 2
-   Params Evaluated: $0
-   Workers Launched: 2
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Append  (cost=35.50..18906.51 rows=3 width=18) (actual time=6.997..6.997 rows=0 loops=1)
    InitPlan 1 (returns $0)
-     ->  Seq Scan on public.temp  (cost=0.00..35.50 rows=2550 width=4) (actual time=0.011..0.013 rows=1 loops=1)
+     ->  Seq Scan on public.temp  (cost=0.00..35.50 rows=2550 width=4) (actual time=0.799..0.801 rows=1 loops=1)
            Output: temp.id
-   ->  Parallel Append  (cost=0.00..11622.40 rows=3 width=18) (actual time=1.355..1.355 rows=0 loops=3)
-         Worker 0: actual time=0.070..0.070 rows=0 loops=1
-         Worker 1: actual time=0.035..0.035 rows=0 loops=1
-         ->  Parallel Seq Scan on public.child3_pg10  (cost=0.00..11345.78 rows=1 width=18) (never executed)
-               Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
-               Filter: (child3_pg10.range = $0)
-         ->  Parallel Seq Scan on public.child1_pg10  (cost=0.00..138.90 rows=1 width=18) (actual time=3.923..3.923 rows=0 loops=1)
-               Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
-               Filter: (child1_pg10.range = $0)
-               Rows Removed by Filter: 10051
-         ->  Parallel Seq Scan on public.child2_pg10  (cost=0.00..137.71 rows=1 width=18) (never executed)
-               Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
-               Filter: (child2_pg10.range = $0)
- Planning Time: 0.529 ms
- Execution Time: 14.100 ms
-(23 rows)
+   ->  Seq Scan on public.child1_pg10  (cost=0.00..190.64 rows=1 width=18) (actual time=6.157..6.157 rows=0 loops=1)
+         Output: child1_pg10.id, child1_pg10.name, child1_pg10.range
+         Filter: (child1_pg10.range = $0)
+         Rows Removed by Filter: 10051
+   ->  Seq Scan on public.child2_pg10  (cost=0.00..189.30 rows=1 width=18) (never executed)
+         Output: child2_pg10.id, child2_pg10.name, child2_pg10.range
+         Filter: (child2_pg10.range = $0)
+   ->  Seq Scan on public.child3_pg10  (cost=0.00..18491.06 rows=1 width=18) (never executed)
+         Output: child3_pg10.id, child3_pg10.name, child3_pg10.range
+         Filter: (child3_pg10.range = $0)
+ Planning Time: 0.377 ms
+ Execution Time: 7.052 ms
+(16 rows)
 ``` 
 
 > Như đã nói ở trên. Do PostgreSQL 10 không sử dụng exclusion constraint để bỏ qua partition không cần thiết, nên tham số constraint_exclusion không có hiệu lực đối với Declarative Partitioning trên phiên bản 11, thay vào đó là parameter enable_partition_pruning (mặc định là on).  
 
 * Ngoài kiểu range và list ở PostgreSQL 10, PostgreSQL 10 hỗ trợ thêm partitioning kiểu hash  
+  Thông qua hàm hash của PostgreSQL, dữ liệu INSERT vào cột khoá (cột partitioning) sẽ được điều hướng tới bảng con tương ứng.  
+  
+  Ví dụ:
+  * Tạo bảng master   
+```sql
+11000 postgres@postgres=# create table parent_hash(id name, child text, hashval text) partition by hash (hashval);
+CREATE TABLE
+```
+  * Tạo bảng con 
+    Modulus có thể hiểu là số lượng partition cho bảng master. Remainder là số dư khi chia hash của giá trị INSERT vào cho số Modulus tương ứng.  
+```sql
+11000 postgres@postgres=# create table child1_hash partition of parent_hash for values with (modulus 3, remainder 0);
+CREATE TABLE
+11000 postgres@postgres=# create table child2_hash partition of parent_hash for values with (modulus 3, remainder 1);
+CREATE TABLE
+11000 postgres@postgres=# create table child3_hash partition of parent_hash for values with (modulus 3, remainder 2);
+CREATE TABLE
+```
+  * Thực hiện truy vấn  
+```sql
+11000 postgres@postgres=# explain (analyze, verbose) insert into parent_hash select generate_series(1,10000000),'child',random()::text;
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Insert on public.parent_hash  (cost=0.00..20.02 rows=1000 width=128) (actual time=66464.827..66464.827 rows=0 loops=1)
+   ->  Subquery Scan on "*SELECT*"  (cost=0.00..20.02 rows=1000 width=128) (actual time=0.024..23043.207 rows=10000000 loops=1)
+         Output: "*SELECT*".generate_series, 'child'::text, "*SELECT*".random
+         ->  ProjectSet  (cost=0.00..5.03 rows=1000 width=68) (actual time=0.018..16336.944 rows=10000000 loops=1)
+               Output: generate_series(1, 10000000), NULL::unknown, (random())::text
+               ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.002..0.002 rows=1 loops=1)
+ Planning Time: 0.091 ms
+ Execution Time: 66466.265 ms
+(8 rows)
+11000 postgres@postgres=# \d+ parent_hash 
+                               Table "public.parent_hash"
+ Column  | Type | Collation | Nullable | Default | Storage  | Stats target | Description 
+---------+------+-----------+----------+---------+----------+--------------+-------------
+ id      | name |           |          |         | plain    |              | 
+ child   | text |           |          |         | extended |              | 
+ hashval | text |           |          |         | extended |              | 
+Partition key: HASH (hashval)
+Partitions: child1_hash FOR VALUES WITH (modulus 3, remainder 0),
+            child2_hash FOR VALUES WITH (modulus 3, remainder 1),
+            child3_hash FOR VALUES WITH (modulus 3, remainder 2)
+
+11000 postgres@postgres=# select count(*) from child1_hash;
+  count  
+---------
+ 3332642
+(1 row)
+
+11000 postgres@postgres=# select count(*) from child2_hash;
+  count  
+---------
+ 3333466
+(1 row)
+
+11000 postgres@postgres=# select count(*) from child3_hash;
+  count  
+---------
+ 3333892
+(1 row)
+
+11000 postgres@postgres=# select count(*) from only parent_hash;
+ count 
+-------
+     0
+(1 row)
+
+-- Dữ liệu được tìm kiếm ở bảng tương ứng (public.child1_hash)
+11000 postgres@postgres=# explain (analyze, verbose) select * from parent_hash where hashval = '0.413760441355407';
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..74228.30 rows=1 width=88) (actual time=1.003..522.970 rows=1 loops=1)
+   Output: child1_hash.id, child1_hash.child, child1_hash.hashval
+   Workers Planned: 2
+   Workers Launched: 2
+   ->  Parallel Append  (cost=0.00..73228.20 rows=1 width=88) (actual time=342.915..516.902 rows=0 loops=3)
+         Worker 0: actual time=514.096..514.096 rows=0 loops=1
+         Worker 1: actual time=514.136..514.136 rows=0 loops=1
+         ->  Parallel Seq Scan on public.child1_hash  (cost=0.00..73228.19 rows=1 width=88) (actual time=342.908..516.894 rows=0 loops=3)
+               Output: child1_hash.id, child1_hash.child, child1_hash.hashval
+               Filter: (child1_hash.hashval = '0.413760441355407'::text)
+               Rows Removed by Filter: 1110880
+               Worker 0: actual time=514.088..514.088 rows=0 loops=1
+               Worker 1: actual time=514.127..514.127 rows=0 loops=1
+ Planning Time: 1.810 ms
+ Execution Time: 526.021 ms
+(15 rows)
+
+--chưa hỗ trợ LIKE clause (dữ liệu không được prunning)  
+11000 postgres@postgres=# explain (analyze, verbose) select * from parent_hash where hashval like '%41376044135%';
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..220838.95 rows=1002 width=88) (actual time=2.684..1956.412 rows=1 loops=1)
+   Output: child2_hash.id, child2_hash.child, child2_hash.hashval
+   Workers Planned: 2
+   Workers Launched: 2
+   ->  Parallel Append  (cost=0.00..219738.75 rows=417 width=88) (actual time=1298.137..1949.377 rows=0 loops=3)
+         Worker 0: actual time=1945.537..1945.537 rows=0 loops=1
+         Worker 1: actual time=1946.631..1946.631 rows=0 loops=1
+         ->  Parallel Seq Scan on public.child2_hash  (cost=0.00..73259.59 rows=139 width=88) (actual time=655.334..655.334 rows=0 loops=3)
+               Output: child2_hash.id, child2_hash.child, child2_hash.hashval
+               Filter: (child2_hash.hashval ~~ '%41376044135%'::text)
+               Rows Removed by Filter: 1111155
+               Worker 0: actual time=9.694..9.694 rows=0 loops=1
+               Worker 1: actual time=1946.623..1946.623 rows=0 loops=1
+         ->  Parallel Seq Scan on public.child3_hash  (cost=0.00..73248.88 rows=139 width=88) (actual time=968.696..968.696 rows=0 loops=2)
+               Output: child3_hash.id, child3_hash.child, child3_hash.hashval
+               Filter: (child3_hash.hashval ~~ '%41376044135%'::text)
+               Rows Removed by Filter: 1666946
+               Worker 0: actual time=1935.832..1935.832 rows=0 loops=1
+         ->  Parallel Seq Scan on public.child1_hash  (cost=0.00..73228.19 rows=139 width=88) (actual time=2.242..1944.713 rows=1 loops=1)
+               Output: child1_hash.id, child1_hash.child, child1_hash.hashval
+               Filter: (child1_hash.hashval ~~ '%41376044135%'::text)
+               Rows Removed by Filter: 3332641
+ Planning Time: 0.471 ms
+ Execution Time: 1961.897 ms
+(24 rows)
+```
 
 # Kết luận  
-Cùng với chức năng logical replication, chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10  được coi là một bước tiến mới của PostgreSQL.  
-Chức năng Declarative Partitioning kết hợp với postgres_fdw có thể là nền tảng cho chức năng sharding của PostgreSQL sau này. 
+Cùng với chức năng logical replication, chức năng Declarative Partitioning được đưa vào từ phiên bản PostgreSQL 10  được coi là một bước tiến đáng kể của PostgreSQL.  
+Chức năng Declarative Partitioning kết hợp với postgres_fdw có thể là nền tảng cho chức năng sharding của PostgreSQL sau này.  
+Phiên bản 11 khắc phục khá lớn các hạn chế của Declarative Partitioning trong phiên bản 10. Mặc dù vậy cũng cần chú ý các hạn chế còn tồn đọng để thiết kết xử lý sao cho đúng với hệ thống.  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
