@@ -1,19 +1,24 @@
-This article report testing about forward packet to another IP address in one server using firewalld.
-
 # Background and Requirements
-As our system's specification we want to reject connection to PostgreSQL from one node through specific IP Address.  
-PostgreSQL have `listen_addresses` parameter to 
- 
+As our system's specification, we want to reject connection to PostgreSQL from one node which wants access to through specific IP Address.  
+PostgreSQL has `listen_addresses` parameter to specify what Ethernet Interface (IP Address) in PostgreSQL server to access to. And authentication guard from pg_hba.conf.   
+pg_hba.conf does not have the feature to check the Ethernet Interface which PostgreSQL users access to.   
+So, we need to do something in OS level.  
+As my boss's opinion, we manage to do it with the port-forwarding feature of firewalld.
+
+This article report testing about redirect access address to another using firewalld.
+
+***
+
 # Nodes structure  
 * We have two nodes with PostgreSQL 9.6.3 installed.
-  * Node2:
-    * 2 ethernet interface  
-    * PostgreSQL Server 9.6.3 (not much related)
-    * postgresql.conf's listen_addresses is set like below:   
-      `listen_addresses = '192.168.29.134,192.168.29.68,localhost'`
   * Node1:
     * 1 ethernet interface
     * PostgreSQL client  
+  * Node2:
+    * 2 ethernet interface (`192.168.29.134`,`192.168.29.68`) 
+    * PostgreSQL Server 9.6.3 (version is not much related)
+    * postgresql.conf's listen_addresses is set like below to allow specify three IP Interface.     
+      `listen_addresses = '192.168.29.134,192.168.29.68,localhost'`
 
 # Testing   
 ## Allow PostgreSQL port in node 2  
@@ -117,3 +122,7 @@ postgres=# \q
 
 C:\Users\Minh Anh>
 ```
+
+### conclusion
+
+We did success the requirements as above. But need more confirm about firewalld.
