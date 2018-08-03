@@ -123,6 +123,6 @@ postgres=# \q
 >
 ```
 
-# Conclusion
+# Conclude
 
 We did success the requirements as above. But need more confirm about firewalld.
