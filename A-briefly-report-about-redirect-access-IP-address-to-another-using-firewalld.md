@@ -10,7 +10,7 @@ This article report testing about redirect access address to another using firew
 ***
 
 # Nodes structure  
-* We have two nodes with PostgreSQL 9.6.3 installed.
+* We have two CentOS 7 nodes with PostgreSQL 9.6.3 installed. And a local PC.
   * Node1:
     * 1 ethernet interface
     * PostgreSQL client  
@@ -19,6 +19,9 @@ This article report testing about redirect access address to another using firew
     * PostgreSQL Server 9.6.3 (version is not much related)
     * postgresql.conf's listen_addresses is set like below to allow specify three IP Interface.     
       `listen_addresses = '192.168.29.134,192.168.29.68,localhost'`
+  * Local PC
+    * Windows 10  
+    * PostgreSQL client  
 
 # Testing   
 ## Allow PostgreSQL port in node 2  
