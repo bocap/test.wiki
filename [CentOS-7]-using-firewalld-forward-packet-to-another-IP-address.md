@@ -1,15 +1,15 @@
 This article report testing about forward packet to another IP address in one server using firewalld.
 
 # Background and Requirements
-## Background  
-## Requirements  
-
+As our system's specification we want to reject connection to PostgreSQL from one node through specific IP Address.  
+PostgreSQL have `listen_addresses` parameter to 
+ 
 # Nodes structure  
 * We have two nodes with PostgreSQL 9.6.3 installed.
   * Node2:
     * 2 ethernet interface  
     * PostgreSQL Server 9.6.3 (not much related)
-    * postgresql.conf's listen_addresses is set like below:
+    * postgresql.conf's listen_addresses is set like below:   
       `listen_addresses = '192.168.29.134,192.168.29.68,localhost'`
   * Node1:
     * 1 ethernet interface
