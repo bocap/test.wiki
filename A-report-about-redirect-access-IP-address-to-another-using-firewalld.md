@@ -3,7 +3,7 @@ As our system's specification, we want to reject connection to PostgreSQL from o
 PostgreSQL has `listen_addresses` parameter to specify what Ethernet Interface (IP Address) in PostgreSQL server to access to. And authentication guard from pg_hba.conf.   
 pg_hba.conf does not have the feature to check the Ethernet Interface which PostgreSQL users access to.   
 So, we need to do something in OS level.  
-As my boss's opinion, we manage to do it with the port-forwarding feature of firewalld.
+As my boss's opinion, we are managing to do it with the port-forwarding feature of firewalld.
 
 This article report testing about redirect access address to another using firewalld.
 
@@ -114,15 +114,15 @@ Fri Aug  3 09:43:29 JST 2018
 
 * But success from local PC  
 ```sql
-C:\Users\Minh Anh>psql -h 192.168.29.134 -p 9603
+>psql -h 192.168.29.134 -p 9603
 psql (10.4、サーバー 9.6.3)
 "help" でヘルプを表示します。
 
 postgres=# \q
 
-C:\Users\Minh Anh>
+>
 ```
 
-### conclusion
+# Conclusion
 
 We did success the requirements as above. But need more confirm about firewalld.
