@@ -12,13 +12,15 @@ This article report testing about redirect access address to another using firew
 # Nodes structure  
 * We have two CentOS 7 nodes with PostgreSQL 9.6.3 installed. And a local PC.
   * Node1:
-    * 1 ethernet interface
+    * 1 ethernet interface (`192.168.29.130`)
     * PostgreSQL client  
   * Node2:
     * 2 ethernet interface (`192.168.29.134`,`192.168.29.68`) 
     * PostgreSQL Server 9.6.3 (version is not much related)
-    * postgresql.conf's listen_addresses is set like below to allow specify three IP Interface.     
-      `listen_addresses = '192.168.29.134,192.168.29.68,localhost'`
+      * postgresql.conf's listen_addresses is set like below to allow specify three IP Interface.     
+        `listen_addresses = '192.168.29.134,192.168.29.68,localhost'`
+      * pg_hba.conf is default to authentication from all source IP  
+        `host    all             all             0.0.0.0/0            trust`
   * Local PC
     * Windows 10  
     * PostgreSQL client  
