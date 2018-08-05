@@ -45,7 +45,7 @@ Nếu không có những yêu cầu như phân vùng partition để sử dụng
 
 Nếu không sử dụng RAID bạn có thể thêm nhiều ổ cứng phân ly vùng dữ liệu table/index (sử dụng tablespace) và WAL (pg_xlog) dùng symbolic link, option khi initdb).
 
-> lưu ý: nên tạo cấu hình tương ứng ở node standby.  
+> lưu ý: nên tạo cấu hình tương ứng ở node standby nếu bạn sử dụng chức năng đồng bộ giữ liệu.   
 
 ### Về tính toán dung lượng.
 
