@@ -1,24 +1,25 @@
-maternity ward: thai sản
-hygiene: vệ sinh  
-oral: miệng, thuộc về miêng   
-oral hygiene 
-cavity: lỗ, lỗ hỏng trong khối kim, lỗ hổng, lỗ trống   
-stain: vết bẩn   
-
-   
-grown ups: người lớn   
-mood: tâm trang    
-hail-fellow: thân thiết, thân mật.   
-deprivation: sự lấy đi, sự tước đoạt   
-struggle: sự đấu tranh, cố gắng.   
-routine: thói, thông thường   
-cope with: đối phó, đương đầu   
-rid: giải thoát   
-       get rid of   
-stroke: đột quỵ      
-impact on smt = affects smt   
-Malt: mạch nha   
-gin: rượu trắng   
+| words | meaning |
+|-|-|
+| bloosoming | mọc lên, lớn lên, nở hoa |
+| maternity ward | thai sản | 
+| hygiene | vệ sinh | 
+| oral | miệng, thuộc về miêng |  
+|oral hygiene | vệ sinh răng miệng |
+| cavity | lỗ, lỗ hỏng trong khối kim, lỗ hổng, lỗ trống |
+| stain | vết bẩn | 
+| grown ups | người lớn |  
+| mood | tâm trang |   
+| hail-fellow | thân thiết, thân mật. đối đãi bình đẳng |
+| deprivation | sự lấy đi, sự tước đoạt, sự thiếu thốn |   
+| struggle | sự đấu tranh, cố gắng. |   
+| routine | thói, thông thường  | 
+| cope with | đối phó, đương đầu |  
+| rid | giải thoát   |
+| get rid of | giải thoát khỏi |    
+| stroke | đột quỵ |     
+| impact on smt | affects smt |  
+| Malt | mạch nha |   
+| gin | rượu trắng |   
 Vinegar: dấm   
 
 
