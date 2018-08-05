@@ -22,20 +22,20 @@ gin: rượu trắng
 Vinegar: dấm   
 
 
-rest: relax, sleep, recover strenght   
+rest: relax, sleep, recover strength   
 Get some rest and drink plenty of fluids.   
 belly   
 try to get some rest and take those pills.   
 Have some rest and drink medicine.   
-You should take the medicine and have a good rest.   
+You should take medicine and have a good rest.   
 Take some medicine and wrap yourself up with a warm blanket   
-My condition is bad, stomach ache and headache wont go away!   
+My condition is bad, stomach ache and headache won't go away!   
 I feel discomfort, pain and upset stomach.   
 stomach cramps   
 I have a migraine and the stomach ache.   
 chills   
 symptoms could be; sweating, shivering, headache, muscle aches, loss of appetite, dehydration, general weakness
-You are more likely to have a runny nose, a cough, sore throath, or sneezing with fly.   
+You are more likely to have a runny nose, a cough, sore throat, or sneezing with the fly.   
 
 
 
@@ -59,3 +59,6 @@ ornamentation: đồ trang trí
 
 
 Outdoor recreation or outdoor activity refers to leisure (free time) activities engaged in the outdoors, often in natural or semi-natural settings out of town. Examples include adventure racing, backpacking, cycling, camping, canoeing, canyoning, caving, disc golf, fishing, hiking, horseback riding, hunting, kayaking, rock climbing, running, sailing, skiing, surfing.
+
+
+
