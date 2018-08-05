@@ -20,10 +20,9 @@
 | impact on smt | affects smt |  
 | Malt | mạch nha |   
 | gin | rượu trắng |   
-Vinegar: dấm   
-
-
-rest: relax, sleep, recover strength   
+| Vinegar | dấm |   
+| rest | relax sleep |
+| recover strength |  
 Get some rest and drink plenty of fluids.   
 belly   
 try to get some rest and take those pills.   
