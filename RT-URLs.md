@@ -8,7 +8,7 @@
 | Jnx | | |
 | Jnx | | |
 | Sec |  https://rt.sbisec.int/Ticket/Display.html?id=34980 | #34980: BackOffice Project - Create PostgreSQL DBs for UAT |
-| Sec |   |   |
+| Sec |  https://rt.sbisec.int/Ticket/Display.html?id=34981 | #34981: BackOffice Project - Create PostgreSQL DBs for Dev |
 | Sec |   |   |
 | Sec |   |   |
 | Sec |   |   |
