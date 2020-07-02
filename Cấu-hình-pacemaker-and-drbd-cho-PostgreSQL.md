@@ -25,6 +25,12 @@ Một số đặc điểm về drbd.
 ** drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
 ** đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. 
 > Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống (thêm nữa là drbd chỉ hỗ trợ cấu trúc HA).
+** 
+
+# Cấu hình 
+Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một cluster
+## Môi trường 
+
 
 
 
