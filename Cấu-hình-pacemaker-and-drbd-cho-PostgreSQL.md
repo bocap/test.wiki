@@ -22,4 +22,9 @@ Một số đặc điểm về drbd.
 ** Dễ dàng kết hợp với cluster như pacemaker 
 ** Không cần hiệu chỉnh nhiều trong lúc vận hành
 * Điểm yếu
-** đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. không có chức năng đồng bộ  không giống  Đồng bộ toàn bô
+** drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
+** đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. 
+> Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống (thêm nữa là drbd chỉ hỗ trợ cấu trúc HA).
+
+
+
