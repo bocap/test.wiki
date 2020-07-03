@@ -30,9 +30,15 @@ Một số đặc điểm về drbd.
 # Cấu hình 
 Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một PostgreSQL cluster sử dụng pacemaker và DRBD. 
 ## Môi trường thực thi 
-| # | Resources | phiên bản | 
-| --- | --- | --- | 
-| 1 | OS | CentOS 8 | 
+| # | Resources | phiên bản | Ghi Chú | 
+| --- | --- | --- | --- |
+| 1 | OS | CentOS 8 |  |
+| 2 | PostgreSQL | 13 beta 2 | sử dụng bản build từ source | 
+| 3 | Pacemaker | Sử dụng package từ CentOS yum repo | Sử dụng rerource agents: drbd, Filesystem, pgsql, IP |
+| 4 | DRBD | 9.0 | sử dụng mức đồng bộ B (sunc trên memory) | 
+## Các bước thực hiện 
+### Cấu hình LVM và DRBD 
+
 
 
 
