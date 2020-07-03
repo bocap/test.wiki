@@ -28,8 +28,9 @@ Một số đặc điểm về drbd.
 ** 
 
 # Cấu hình 
-Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một cluster
-## Môi trường 
+Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một PostgreSQL cluster sử dụng pacemaker và DRBD. 
+## Môi trường thực thi 
+|
 
 
 
