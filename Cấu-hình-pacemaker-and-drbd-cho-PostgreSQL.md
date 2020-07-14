@@ -201,7 +201,7 @@ realtime =none                   extsz=4096   blocks=0, rtextents=0
 
 ### Cài đặt Pacemaker 
 Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc như bên dưới.
-
+```
                        [ VIP: 172.17.28.111 ] (resources: drbd, Filesystem, pgsql)
                                   |
 +----------------------+          |          +----------------------+
@@ -209,5 +209,5 @@ Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc nh
 |   IP: 172.17.28.69   +----------+----------+   172.17.28.71       |
 |                      |                     |                      |
 +----------------------+                     +----------------------+
-
+```
 
