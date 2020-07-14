@@ -18,15 +18,14 @@ DRBD là một phần mềm phát triển bởi linbit dùng để đồng bộ 
 drbd được sử dụng phổ biến trong những hệ thống đơn giản và dữ liệu đồng bộ không lớn lắm. 
 Một số đặc điểm về drbd.
 * Điểm mạnh 
-** Thiết lập ban đầu đơn giản 
-** Dễ dàng kết hợp với cluster như pacemaker 
-** Không cần hiệu chỉnh nhiều trong lúc vận hành
+ 1. Thiết lập ban đầu đơn giản 
+ 2. Dễ dàng kết hợp với cluster như pacemaker 
+ 3. Không cần hiệu chỉnh nhiều trong lúc vận hành
 * Điểm yếu
-** drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
-** đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. 
-> Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống (thêm nữa là drbd chỉ hỗ trợ cấu trúc HA).
-** 
-
+ 1. drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
+ 2. đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. 
+> Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống (thêm nữa là drbd chỉ hỗ trợ 2 node cho cấu trúc HA).
+ 
 # Cấu hình 
 Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một PostgreSQL cluster sử dụng pacemaker và DRBD. 
 ## Môi trường thực thi 
