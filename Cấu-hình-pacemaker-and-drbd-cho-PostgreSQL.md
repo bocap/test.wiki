@@ -147,3 +147,44 @@ Writing meta data...
 New drbd meta data block successfully created.
 # 
 ```
+#### Khởi động DRBD `Trên cả hai nodes`
+```bash
+# systemctl start drbd
+# systemctl enable drbd
+Synchronizing state of drbd.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable drbd
+Created symlink /etc/systemd/system/multi-user.target.wants/drbd.service → /usr/lib/systemd/system/drbd.service.
+# drbdadm status pgres
+pgres role:Secondary
+  disk:Inconsistent
+  node2 role:Secondary
+    peer-disk:Inconsistent
+```
+#### Thiết lập node 1 là primary 
+```bash
+[root@node1 ~]# drbdadm --force primary pgres
+[root@node1 ~]# drbdadm status pgres
+pgres role:Primary
+  disk:UpToDate
+  node2 role:Secondary
+    peer-disk:UpToDate
+
+[root@node1 ~]##
+```
+#### Định dạng xfs cho ổ DRBD 
+```bash
+[root@node1 src]# mkfs.xfs /dev/drbd1 -L PGDATA -f
+meta-data=/dev/drbd1             isize=512    agcount=4, agsize=32765 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+         =                       crc=1        finobt=1, sparse=1, rmapbt=0
+         =                       reflink=1
+data     =                       bsize=4096   blocks=131059, imaxpct=25
+         =                       sunit=0      swidth=0 blks
+naming   =version 2              bsize=4096   ascii-ci=0, ftype=1
+log      =internal log           bsize=4096   blocks=1368, version=2
+         =                       sectsz=512   sunit=0 blks, lazy-count=1
+realtime =none                   extsz=4096   blocks=0, rtextents=0
+[root@node1 src]#
+```
+
+> Tới đây mình có thể sử dụng ổ drbd, dữ liệu sẽ được đồng bộ từ node primary sang secondary. Bạn có thể chuyển chuyển vai trò các nodes lẫn nhau nhờ lệnh `drbd secondary pgres` để chuyển vai trò ổ drbd sang secondary (passive) `drbd primary pgres` để chuyển vai trò thành primary (active)
