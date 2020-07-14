@@ -198,3 +198,16 @@ realtime =none                   extsz=4096   blocks=0, rtextents=0
 ```
 
 > Tới đây mình có thể sử dụng ổ drbd, dữ liệu sẽ được đồng bộ từ node primary sang secondary. Bạn có thể chuyển chuyển vai trò các nodes lẫn nhau nhờ lệnh `drbd secondary pgres` để chuyển vai trò ổ drbd sang secondary (passive) `drbd primary pgres` để chuyển vai trò thành primary (active)
+
+### Cài đặt Pacemaker 
+Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc như bên dưới.
+
+                       [ VIP: 172.17.28.111 ] (resources: drbd, Filesystem, pgsql)
+                                  |
++----------------------+          |          +----------------------+
+| [  Cluster Node1  ]  |          |          | [  Cluster Node2  ]  |
+|   IP: 172.17.28.69   +----------+----------+   172.17.28.71       |
+|                      |                     |                      |
++----------------------+                     +----------------------+
+
+
