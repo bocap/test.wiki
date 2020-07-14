@@ -32,25 +32,25 @@ Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một
 ## Môi trường thực thi 
 | # | Resources | phiên bản | Ghi Chú | 
 | --- | --- | --- | --- |
-| 1 | OS | CentOS 8 |  |
+| 1 | OS | CentOS 8 | Bao gồm 2 nodes, node1: 172.17.28.69 và node2: 172.17.28.71 |
 | 2 | PostgreSQL | 13 beta 2 | sử dụng bản build từ source | 
 | 3 | Pacemaker | Sử dụng package từ CentOS yum repo | Sử dụng rerource agents: drbd, Filesystem, pgsql, IP |
 | 4 | DRBD | 9.0 | sử dụng giao thức (mức độ đồng bộ) B (đồng bộ trên memory hay tiền đồng bộ). Bài viết này mình cấu hình DRBD trên LVM (phần mềm quản lý volume logic được sử dụng rất phổ biến. | 
 ## Các bước thực hiện 
 ### Cấu hình LVM và DRBD 
-1. Download drbd packages `both nodes`
+1. Download drbd packages `Trên cả hai nodes`
 Download below packages from http://ftp.kddilabs.jp/Linux/RPMS/elrepo/elrepo/el8/x86_64/RPMS/
 ```bash
 drbd90-utils-9.13.1-1.el8.elrepo.x86_64.rpm
 drbd90-utils-sysvinit-9.13.1-1.el8.elrepo.x86_64.rpm
 kmod-drbd90-9.0.23-1.el8_2.elrepo.x86_64.rpm
 ```
-2. Cài đặt drbd packages `both nodes`
+2. Cài đặt drbd packages `Trên cả hai nodes`
 ```bash
 sudo yum localinstall *rpm
 ```
 
-3. Kiểm tra xem firewalld đã tắt chưa 
+3. Kiểm tra xem firewalld đã tắt chưa `Trên cả hai nodes`
 ```bash
 ● firewalld.service - firewalld - dynamic firewall daemon
    Loaded: loaded (/usr/lib/systemd/system/firewalld.service; disabled; vendor preset: enabled)
@@ -60,10 +60,10 @@ sudo yum localinstall *rpm
 
 > Tắt Firewalld ở đây để giao tiếp giữa các nodes. Nếu firewalld chưa tắt, bạn có thể tắt và vô hiệu hóa bằng lệnh `systemctl stop firewalld; systemctl disable firewalld `
 
-4. Tạo ổ đĩa logic LVM 
+4. Tạo ổ đĩa logic LVM `Trên cả hai nodes`
 Ở đây mình chuẩn bị một đĩa cứng với dung lượng 1GB (sdb) và chỉ sử dụng 512MB cho DRBD volume.
 ```bash
-[root@node1 src]# fdisk /dev/sdb 
+# fdisk /dev/sdb 
 
 Welcome to fdisk (util-linux 2.32.1).
 Changes will remain in memory only, until you decide to write them.
@@ -90,7 +90,7 @@ The partition table has been altered.
 Calling ioctl() to re-read partition table.
 Syncing disks.
 
-[root@node1 src]# lsblk 
+# lsblk 
 NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
 sda           8:0    0   15G  0 disk 
 ├─sda1        8:1    0    1G  0 part /boot
@@ -100,14 +100,14 @@ sda           8:0    0   15G  0 disk
 sdb           8:16   0    1G  0 disk 
 └─sdb1        8:17   0 1023M  0 part 
 sr0          11:0    1  7.7G  0 rom  
-[root@node1 src]# pvcreate /dev/sdb1
+# pvcreate /dev/sdb1
   Physical volume "/dev/sdb1" successfully created.
-[root@node1 src]# vgcreate vg /dev/sdb1
+# vgcreate vg /dev/sdb1
   Volume group "vg" successfully created
-[root@node1 src]# lvcreate --size 512MB --name lv vg
+# lvcreate --size 512MB --name lv vg
   Logical volume "lv" created.
-[root@node1 src]#
-[root@node1 src]# lsblk 
+#
+# lsblk 
 NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
 sda           8:0    0   15G  0 disk 
 ├─sda1        8:1    0    1G  0 part /boot
@@ -121,3 +121,29 @@ sr0          11:0    1  7.7G  0 rom
 [root@node1 src]# 
 ```
 
+5. Tạo ổ đĩa DRBD trên LVM đã tạo
+#### Tạo file drbd resource `Trên cả hai nodes`
+```bash
+# vi /etc/drbd.d/pgres.res
+resource pgres {
+    protocol B;
+    device minor 1;
+    meta-disk internal;
+    disk /dev/mapper/vg-lv;
+    on node1 {
+        address 172.17.28.69:7001;
+    }
+    on node2 {
+        address 172.17.28.71:7001;
+    }
+}
+```
+#### Tạo meta data cho ổ DRBD 
+```bash
+# drbdadm create-md pgres
+initializing activity log
+initializing bitmap (16 KB) to all zero
+Writing meta data...
+New drbd meta data block successfully created.
+# 
+```
