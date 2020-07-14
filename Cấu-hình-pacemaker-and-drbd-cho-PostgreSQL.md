@@ -36,6 +36,17 @@ Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một
 | 3 | Pacemaker | Sử dụng package từ CentOS yum repo | Sử dụng rerource agents: drbd, Filesystem, pgsql, IP |
 | 4 | DRBD | 9.0 | sử dụng giao thức (mức độ đồng bộ) B (đồng bộ trên memory hay tiền đồng bộ). Bài viết này mình cấu hình DRBD trên LVM (phần mềm quản lý volume logic được sử dụng rất phổ biến. | 
 ## Các bước thực hiện 
+### Cài đặt PostgreSQL 13 beta2  
+Đã có nhiều bài viết liên quan tới cài đặt nên ở đây mình sẽ giảm thiểu giải thích các bước cài đặt PostgreSQL
+```bash
+# cd /usr/local/src
+# wget https://ftp.postgresql.org/pub/source/v13beta2/postgresql-13beta2.tar.gz > /dev/null
+# tar xfz postgresql-13beta2.tar.gz
+# cd postgresql-13beta2
+# ./configure --prefix=/usr/local/pgsql/pg13 > /dev/null
+# make -j16 install > /dev/null
+```
+
 ### Cấu hình LVM và DRBD 
 1. Download drbd packages `Trên cả hai nodes`
 Download below packages from http://ftp.kddilabs.jp/Linux/RPMS/elrepo/elrepo/el8/x86_64/RPMS/
