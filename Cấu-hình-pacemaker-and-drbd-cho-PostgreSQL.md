@@ -147,8 +147,10 @@ resource pgres {
         address 172.17.28.71:7001;
     }
 }
-```
-#### **`Thực hiện trên: 2 nodes`** Tạo meta data cho ổ DRBD 
+``` 
+> Bạn có thể thao khảo thêm ở [manual của DRBD](https://www.linbit.com/drbd-user-guide/drbd-guide-9_0-en/) dể có thêm nhiều tinh chỉnh.   
+
+#### **`Thực hiện trên: 2 nodes`** Tạo meta data cho ổ DRBD  
 ```bash
 # drbdadm create-md pgres
 initializing activity log
