@@ -48,19 +48,19 @@ Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một
 ```
 
 ### Cấu hình LVM và DRBD 
-1. Download drbd packages `Trên cả hai nodes`
+1. **`Thực hiện trên: 2 nodes`** Download drbd packages  
 Download below packages from http://ftp.kddilabs.jp/Linux/RPMS/elrepo/elrepo/el8/x86_64/RPMS/
 ```bash
 drbd90-utils-9.13.1-1.el8.elrepo.x86_64.rpm
 drbd90-utils-sysvinit-9.13.1-1.el8.elrepo.x86_64.rpm
 kmod-drbd90-9.0.23-1.el8_2.elrepo.x86_64.rpm
 ```
-2. Cài đặt drbd packages `Trên cả hai nodes`
+2. **`Thực hiện trên: 2 nodes`** Cài đặt drbd packages
 ```bash
 sudo yum localinstall *rpm
 ```
 
-3. Kiểm tra xem firewalld đã tắt chưa `Trên cả hai nodes`
+3. **`Thực hiện trên: 2 nodes`** Kiểm tra xem firewalld đã tắt chưa   
 ```bash
 ● firewalld.service - firewalld - dynamic firewall daemon
    Loaded: loaded (/usr/lib/systemd/system/firewalld.service; disabled; vendor preset: enabled)
@@ -68,9 +68,9 @@ sudo yum localinstall *rpm
      Docs: man:firewalld(1)
 ``` 
 
-> Tắt Firewalld ở đây để giao tiếp giữa các nodes. Nếu firewalld chưa tắt, bạn có thể tắt và vô hiệu hóa bằng lệnh `systemctl stop firewalld; systemctl disable firewalld `
+> Tắt Firewalld ở đây để thuận lợi khi giao tiếp giữa các nodes. Nếu firewalld chưa tắt, bạn có thể tắt và vô hiệu hóa bằng lệnh `systemctl stop firewalld; systemctl disable firewalld`. 
 
-4. Tạo ổ đĩa logic LVM `Trên cả hai nodes`
+4. **`Thực hiện trên: 2 nodes`** Tạo ổ đĩa logic LVM  
 Ở đây mình chuẩn bị một đĩa cứng với dung lượng 1GB (sdb) và chỉ sử dụng 512MB cho DRBD volume.
 ```bash
 # fdisk /dev/sdb 
@@ -132,7 +132,7 @@ sr0          11:0    1  7.7G  0 rom
 ```
 
 5. Tạo ổ đĩa DRBD trên LVM đã tạo
-#### Tạo file drbd resource `Trên cả hai nodes`
+#### **`Thực hiện trên: 2 nodes`** Tạo file drbd resource  
 ```bash
 # vi /etc/drbd.d/pgres.res
 resource pgres {
@@ -148,7 +148,7 @@ resource pgres {
     }
 }
 ```
-#### Tạo meta data cho ổ DRBD 
+#### **`Thực hiện trên: 2 nodes`** Tạo meta data cho ổ DRBD 
 ```bash
 # drbdadm create-md pgres
 initializing activity log
@@ -157,7 +157,7 @@ Writing meta data...
 New drbd meta data block successfully created.
 # 
 ```
-#### Khởi động DRBD `Trên cả hai nodes`
+#### **`Thực hiện trên: 2 nodes`** Khởi động DRBD  
 ```bash
 # systemctl start drbd
 # systemctl enable drbd
@@ -170,7 +170,7 @@ pgres role:Secondary
   node2 role:Secondary
     peer-disk:Inconsistent
 ```
-#### Thiết lập node 1 là primary 
+#### **`Thực hiện trên: Node1`** Thiết lập node 1 là primary 
 ```bash
 [root@node1 ~]# drbdadm --force primary pgres
 [root@node1 ~]# drbdadm status pgres
@@ -181,7 +181,7 @@ pgres role:Primary
 
 [root@node1 ~]##
 ```
-#### Định dạng xfs cho ổ DRBD 
+#### **`Thực hiện trên: Node1`** Định dạng xfs cho ổ DRBD 
 ```bash
 [root@node1 src]# mkfs.xfs /dev/drbd1 -L PGDATA -f
 meta-data=/dev/drbd1             isize=512    agcount=4, agsize=32765 blks
