@@ -203,14 +203,14 @@ realtime =none                   extsz=4096   blocks=0, rtextents=0
 
 ### Cài đặt Pacemaker 
 Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc như bên dưới.
-```
-                       [ VIP: 172.17.28.111 ] (resources: drbd, Filesystem, pgsql)
-                                  |
-+----------------------+          |          +----------------------+
-| [  Cluster Node1  ]  |          |          | [  Cluster Node2  ]  |
-|   IP: 172.17.28.69   +----------+----------+   172.17.28.71       |
-|                      |                     |                      |
-+----------------------+                     +----------------------+
+```diff
++                       [ VIP: 172.17.28.111 ] (resources: drbd, Filesystem, pgsql)
++                                  |
+++----------------------+          |          +----------------------+
++| [  Cluster Node1  ]  |          |          | [  Cluster Node2  ]  |
++|   IP: 172.17.28.69   +----------+----------+   172.17.28.71       |
++|                      |                     |                      |
+++----------------------+                     +----------------------+
 ```
 
 1. **`Thực hiện trên: 2 Nodes`** thực hiện enable HighAvailability yum repo (mặc định repo này không được enable trên CentOS 8), và cài đặt pacemaker packages. 
