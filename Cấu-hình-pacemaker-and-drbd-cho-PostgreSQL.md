@@ -227,7 +227,7 @@ Changing password for user hacluster.
 passwd: all authentication tokens updated successfully.
 ```
 
-3. Khởi động pcsd deamon (để có thể thực hiện các câu lệnh pcs).
+3. **`Thực hiện trên: 2 Nodes`** Khởi động pcsd deamon (để có thể thực hiện các câu lệnh pcs).
 
 ```bash
 # sudo systemctl start pcsd.service
@@ -235,29 +235,18 @@ passwd: all authentication tokens updated successfully.
 Created symlink /etc/systemd/system/multi-user.target.wants/pcsd.service → /usr/lib/systemd/system/pcsd.service.
 ```
 
-4. 
+4. **`Thực hiện trên: 2 Nodes`** Thực hiện chứng thực giữa các nodes cho cluster 
 
-setup password for hacluster user
-echo "firstclt" | sudo passwd hacluster --stdin
-
-start pcsd
-sudo systemctl start pcsd.service
-sudo systemctl enable pcsd.service
-
-
-authorization cluster
-[master]
-sudo pcs host auth node1 node2 -u hacluster -p firstclt
-
+```bash
 # sudo pcs host auth node1 node2 -u hacluster -p firstclt
 node2: Authorized
 node1: Authorized
+```
 
-create cluster
-[master]
-sudo pcs cluster setup firstcluster node1 node2 --force --start
+5. **`Thực hiện trên: Node1`** Khở tạo cluster và khởi động 
 
-[root@node2 src]# sudo pcs cluster setup firstcluster node1 node2 --force --start
+```bash
+[root@node1 ~]# sudo pcs cluster setup firstcluster node1 node2 --force --start
 No addresses specified for host 'node1', using 'node1'
 No addresses specified for host 'node2', using 'node2'
 Destroying cluster on hosts: 'node1', 'node2'...
@@ -276,9 +265,11 @@ node2: successful distribution of the file 'corosync.conf'
 node1: successful distribution of the file 'corosync.conf'
 Cluster has been successfully set up.
 Starting cluster on hosts: 'node1', 'node2'...
-[root@node2 ~]#
+[root@node1 ~]#
+```
 
-status
+Xác nhận trạng thái cluster 
+``` bash
 # crm_mon -Arf1
 Cluster Summary:
   * Stack: corosync
@@ -288,16 +279,16 @@ Cluster Summary:
   * 2 nodes configured
   * 0 resource instances configured
 
-
 Node List:
   * Online: [ node1 node2 ]
-
 
 Full List of Resources:
   * No resources
 
-
 Migration Summary:
+```
+
+
 
 
 [root@node1 backup]#
