@@ -415,6 +415,7 @@ Full List of Resources:
 ```
 
 * **`Thực hiện trên: Node1`** Test failover cluster  
+ * Kiểm tra trạng thái cluster 
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -427,11 +428,18 @@ Full List of Resources:
     * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node1
     * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node1
 ...snip...
-#
+```
+
+ * Failover master resource sang node2 
+```bash
 # pcs resource move masterg-firstcluster
 Warning: Creating location constraint 'cli-ban-masterg-firstcluster-on-node1' with a score of -INFINITY for resource masterg-firstcluster on node1.
         This will prevent masterg-firstcluster from running on node1 until the constraint is removed
         This will be the case even if node1 is the last node in the cluster
+```
+
+ * Kiểm tra trạng thái cluster 
+```bash
 # crm_mon -Arf1
 ...snip...
 Full List of Resources:
@@ -443,7 +451,10 @@ Full List of Resources:
     * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node2
     * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node2
 ...snip...
+```
 
-# pcs resource clear masterg-firstcluster # xóa constraint tạo ra bởi lệnh move resource 
+ * Xóa constraint tạo ra bởi lệnh move resource 
+```bash
+# pcs resource clear masterg-firstcluster
 Removing constraint: cli-ban-masterg-firstcluster-on-node1
 ```
