@@ -311,7 +311,8 @@ Migration Summary:
 
 * **`Thực hiện trên: Node1`** Tạo DRBD resource trên cluster 
 ```bash
-# pcs resource create drbd-fisrtcluster ocf:linbit:drbd drbd_resource=pgres op monitor interval=15s op start timeout=60 op stop timeout=60 op promote timeout=90
+# pcs resource create drbd-fisrtcluster ocf:linbit:drbd drbd_resource=pgres op monitor \
+interval=15s op start timeout=60 op stop timeout=60 op promote timeout=90
 # pcs resource promotable drbd-fisrtcluster master-max=1 master-node-max=1 clone-max=2 clone-node-max=1 notify=true
 # pcs resource cleanup
 ```
@@ -329,7 +330,9 @@ Full List of Resources:
 * **`Thực hiện trên: Node1`** Tạo Filesystem resource trên cluster 
 ```bash
 # sudo mkdir /pgdata # tạo data directory để mount filesystem
-# sudo pcs resource create pgFS-firstcluster ocf:heartbeat:Filesystem device="/dev/drbd1" directory=/pgdata fstype=xfs options=defaults,noatime,nodiratime,attr2 op start timeout=60 op stop timeout=60 --group masterg-firstcluster
+# sudo pcs resource create pgFS-firstcluster ocf:heartbeat:Filesystem device="/dev/drbd1" \
+ directory=/pgdata fstype=xfs options=defaults,noatime,nodiratime,attr2 op start timeout=60 \
+op stop timeout=60 --group masterg-firstcluster
 ```
 
  * Kiểm tra trạng thái cluster
@@ -357,8 +360,19 @@ $ /usr/local/pgsql/pg13/bin/initdb -E utf8 --no-locale -D /pgdata/pg13data
 
 * **`Thực hiện trên: Node1`** Tạo pgsql resource cho postgres 
 ```bash
-# sudo pcs resource create pgsql-firstcluster ocf:heartbeat:pgsql pgctl=/usr/local/pgsql/pg13/bin/pg_ctl psql=/usr/local/pgsql/pg13/bin/psql pgdata=/pgdata/pg13data pgport=5432 stop_escalate=1 op start timeout=60s interval=0s on-fail=restart op monitor timeout=60s interval=7s on-fail=restart op monitor timeout=60s interval=2s on-fail=restart role=Master op promote timeout=60s interval=0s on-fail=restart op demote timeout=60s interval=0s on-fail=stop op stop timeout=60s interval=0s on-fail=block op notify timeout=60s interval=0s --group masterg-firstcluster
-# pcs resource meta pgsql-firstcluster migration-threshold=1 # failover postgres resource nếu phát hiện số lượng lỗi là một lần
+# sudo pcs resource create pgsql-firstcluster ocf:heartbeat:pgsql \
+pgctl=/usr/local/pgsql/pg13/bin/pg_ctl psql=/usr/local/pgsql/pg13/bin/psql \
+pgdata=/pgdata/pg13data pgport=5432 stop_escalate=1 op start timeout=60s \
+interval=0s on-fail=restart op monitor timeout=60s interval=7s on-fail=restart \
+op monitor timeout=60s interval=2s on-fail=restart role=Master op promote \
+timeout=60s interval=0s on-fail=restart op demote timeout=60s interval=0s \
+on-fail=stop op stop timeout=60s interval=0s on-fail=block op notify timeout=60s \
+interval=0s --group masterg-firstcluster
+```
+
+ * Thiết lập failover postgres resource nếu số lượng lỗi (không thể kết nối) là một lần.
+```bash
+# pcs resource meta pgsql-firstcluster migration-threshold=1
 ```
 
  * Kiểm tra trạng thái cluster
@@ -385,7 +399,10 @@ postgres   11231   11217  0 03:47 ?        00:00:00 postgres: logical replicatio
 
 * **`Thực hiện trên: Node1`** Tạo VIP cho cluster 
 ```bash
-# sudo pcs resource create vip-firstcluster ocf:heartbeat:IPaddr2 ip=172.17.28.111 nic=ens33 cidr_netmask=28 op start timeout=60s interval=0s on-fail=restart op monitor timeout=120s interval=20s on-fail=restart op stop timeout=60s interval=0s on-fail=block --group masterg-firstcluster
+# sudo pcs resource create vip-firstcluster ocf:heartbeat:IPaddr2 ip=172.17.28.111 \
+nic=ens33 cidr_netmask=28 op start timeout=60s interval=0s on-fail=restart \
+op monitor timeout=120s interval=20s on-fail=restart op stop timeout=60s \
+interval=0s on-fail=block --group masterg-firstcluster
 ```
 
  * Kiểm tra trạng thái cluster
@@ -409,10 +426,16 @@ Full List of Resources:
 #
 ```
 * **`Thực hiện trên: Node1`** Tạo constraint cho cluster 
+ * Khởi động group master với DRBD trên cùng một Node
 ```bash
-# sudo pcs constraint colocation add started masterg-firstcluster with Master drbd-fisrtcluster-clone INFINITY # khởi động group master với DRBD trên cùng một Node
-# 
-# sudo pcs constraint order promote drbd-fisrtcluster-clone then start masterg-firstcluster symmetrical=false score=INFINITY # khởi động DRBD xong rồi khởi động group master  
+# sudo pcs constraint colocation add started masterg-firstcluster with Master \
+drbd-fisrtcluster-clone INFINITY 
+```
+
+ * Khởi động theo thứ tự DRBD xong rồi master group
+```bash
+# sudo pcs constraint order promote drbd-fisrtcluster-clone then start \
+masterg-firstcluster symmetrical=false score=INFINITY 
 ```
 
 * **`Thực hiện trên: Node1`** Test failover cluster  
@@ -459,3 +482,4 @@ Full List of Resources:
 # pcs resource clear masterg-firstcluster
 Removing constraint: cli-ban-masterg-firstcluster-on-node1
 ```
+
