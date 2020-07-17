@@ -24,7 +24,7 @@ Một số đặc điểm về drbd.
 * Điểm yếu
  1. drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
  2. đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. 
-> Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống (thêm nữa là drbd chỉ hỗ trợ 2 node cho cấu trúc HA).
+> Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống.
  
 # Cấu hình 
 Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một PostgreSQL cluster sử dụng pacemaker và DRBD. 
@@ -38,6 +38,7 @@ Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một
 ## Các bước thực hiện 
 ### Cài đặt PostgreSQL 13 beta2  
 Đã có nhiều bài viết liên quan tới cài đặt nên ở đây mình sẽ giảm thiểu giải thích các bước cài đặt PostgreSQL
+
 ```bash
 # cd /usr/local/src
 # wget https://ftp.postgresql.org/pub/source/v13beta2/postgresql-13beta2.tar.gz > /dev/null
@@ -71,17 +72,18 @@ sudo yum localinstall *rpm
 > Tắt Firewalld ở đây để thuận lợi khi giao tiếp giữa các nodes. Nếu firewalld chưa tắt, bạn có thể tắt và vô hiệu hóa bằng lệnh `systemctl stop firewalld; systemctl disable firewalld`. 
 
 4. **`Thực hiện trên: 2 nodes`** Tạo ổ đĩa logic LVM  
-Ở đây mình chuẩn bị một đĩa cứng với dung lượng 1GB (sdb) và chỉ sử dụng 512MB cho DRBD volume.
+#### Thông tin thiết lập LVM 
+| # | Resources | phiên bản |
+| --- | --- | --- | 
+| 1 | Tên ổ đĩa | /dev/sdb |
+| 2 | Tên physical volume | /dev/sdb1 |
+| 3 | Tên volume group | vg |
+| 4 | Tên logical volume | lv |
+
+> Ở đây mình chuẩn bị một đĩa cứng với dung lượng 1GB (sdb) và chỉ sử dụng 512MB cho DRBD volume.
 ```bash
 # fdisk /dev/sdb 
-
-Welcome to fdisk (util-linux 2.32.1).
-Changes will remain in memory only, until you decide to write them.
-Be careful before using the write command.
-
-Device does not contain a recognized partition table.
-Created a new DOS disklabel with disk identifier 0x84df932d.
-
+...snip...
 Command (m for help): n
 Partition type
    p   primary (0 primary, 0 extended, 4 free)
@@ -247,14 +249,7 @@ node1: Authorized
 
 ```bash
 [root@node1 ~]# sudo pcs cluster setup firstcluster node1 node2 --force --start
-No addresses specified for host 'node1', using 'node1'
-No addresses specified for host 'node2', using 'node2'
-Destroying cluster on hosts: 'node1', 'node2'...
-node1: Successfully destroyed cluster
-node2: Successfully destroyed cluster
-Requesting remove 'pcsd settings' from 'node1', 'node2'
-node1: successful removal of the file 'pcsd settings'
-node2: successful removal of the file 'pcsd settings'
+...snip...
 Sending 'corosync authkey', 'pacemaker authkey' to 'node1', 'node2'
 node2: successful distribution of the file 'corosync authkey'
 node2: successful distribution of the file 'pacemaker authkey'
