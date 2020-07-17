@@ -17,12 +17,13 @@ Về tổng quan, pacemaker nổi bật với những tính năng bên dưới.
 DRBD là một phần mềm phát triển bởi linbit dùng để đồng bộ dữ liệu giữa 2 node ở mức độ block dữ liệu. 
 drbd được sử dụng phổ biến trong những hệ thống đơn giản và dữ liệu đồng bộ không lớn lắm. 
 Một số đặc điểm về drbd.
-* Điểm mạnh 
- 1. Thiết lập ban đầu đơn giản 
- 2. Dễ dàng kết hợp với cluster như pacemaker 
- 3. Không cần hiệu chỉnh nhiều trong lúc vận hành
-* Điểm yếu
- 1. drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
+* Thiết lập ban đầu đơn giản 
+* Dễ dàng kết hợp với cluster như pacemaker 
+* Không cần hiệu chỉnh nhiều trong lúc vận hành
+
+Ngoài những ưu điểm trên, DRBD khó vận hành khi replicate nhiều nodes (ở phiên bản trước 9.0, DRBD chỉ cho phép replicate giữa 2 nodes)
+
+* drbd chỉ cho phép đồng bộ dữ liệu giữa 2 node. 
  2. đồng bộ toàn bộ (drbd volume) dữ liệu khi split brain xảy ra. 
 > Ở một số phương pháp đồng bộ khác như rsync, chỉ cần đồng bộ những files có thay đổi. Như vậy sẽ giảm thiểu nhiều thời gian đồng bộ dữ liệu từ primary node. Thời gian phục hồi secondary node ảnh hưởng tới tính HA của hệ thống.
  
@@ -134,6 +135,15 @@ sr0          11:0    1  7.7G  0 rom
 ```
 
 5. Tạo ổ đĩa DRBD trên LVM đã tạo
+#### Thông tin thiết lập ổ DRBD 
+| # | Nội dung | giải thích |
+| --- | --- | --- | 
+| 1 | Tên LVM sử dụng cho DRBD | /dev/vg/lv |
+| 2 | Node1 IP | 172.17.28.69 |
+| 3 | Node2 IP | 172.17.28.71 |
+| 4 | Port sử dụng cho replicate dữ liệu | 7001 |
+| 5 | Protocol | B (đồng bộ mức độ bộ nhớ) |
+
 * **`Thực hiện trên: 2 nodes`** Tạo file drbd resource  
 ```bash
 # vi /etc/drbd.d/pgres.res
@@ -206,7 +216,7 @@ realtime =none                   extsz=4096   blocks=0, rtextents=0
 ### Cài đặt Pacemaker 
 Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc như bên dưới.
 ```diff
-+                       [ VIP: 172.17.28.111 ] (resources: drbd, Filesystem, pgsql)
++                       [ VIP: 172.17.28.111 ] (resources: drbd, Filesystem, pgsql, Ip)
 +                                  |
 ++----------------------+          |          +----------------------+
 +| [  Cluster Node1  ]  |          |          | [  Cluster Node2  ]  |
@@ -214,6 +224,14 @@ Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc nh
 +|                      |                     |                      |
 ++----------------------+                     +----------------------+
 ```
+
+Các giá trị thiết lập cho pacemaker resources.
+
+| # | Resource | giá trị | Chú thích |
+| --- | --- | --- | --- |
+| 1 | ocf:linbit:drbd | drbd_resource=pgres | Sử dụng pgres resource vừa tạo |
+| 2 | ocf:heartbeat:Filesystem | device="/dev/drbd1" directory=/pgdata fstype=xfs | Mount ổ DRBD vào thư mục dữ liệu |
+
 
 * **`Thực hiện trên: 2 Nodes`** thực hiện enable HighAvailability yum repo (mặc định repo này không được enable trên CentOS 8), và cài đặt pacemaker packages. 
 ```bash
