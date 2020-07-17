@@ -431,6 +431,6 @@ Full List of Resources:
     * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node2
 ...snip...
 
-# pcs resource clear masterg-firstcluster
+# pcs resource clear masterg-firstcluster # xóa constraint tạo ra bởi lệnh move resource 
 Removing constraint: cli-ban-masterg-firstcluster-on-node1
 ```
