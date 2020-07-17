@@ -281,7 +281,7 @@ Starting cluster on hosts: 'node1', 'node2'...
 [root@node1 ~]#
 ```
 
- * Xác nhận trạng thái cluster 
+  * Xác nhận trạng thái cluster 
 ```bash
 # crm_mon -Arf1
 Cluster Summary:
@@ -335,7 +335,7 @@ Full List of Resources:
 op stop timeout=60 --group masterg-firstcluster
 ```
 
- * Kiểm tra trạng thái cluster
+  * Kiểm tra trạng thái cluster
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -370,12 +370,12 @@ on-fail=stop op stop timeout=60s interval=0s on-fail=block op notify timeout=60s
 interval=0s --group masterg-firstcluster
 ```
 
- * Thiết lập failover postgres resource nếu số lượng lỗi (không thể kết nối) là một lần.
+  * Thiết lập failover postgres resource nếu số lượng lỗi (không thể kết nối) là một lần.
 ```bash
 # pcs resource meta pgsql-firstcluster migration-threshold=1
 ```
 
- * Kiểm tra trạng thái cluster
+  * Kiểm tra trạng thái cluster
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -405,7 +405,7 @@ op monitor timeout=120s interval=20s on-fail=restart op stop timeout=60s \
 interval=0s on-fail=block --group masterg-firstcluster
 ```
 
- * Kiểm tra trạng thái cluster
+  * Kiểm tra trạng thái cluster
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -432,14 +432,14 @@ Full List of Resources:
 drbd-fisrtcluster-clone INFINITY 
 ```
 
- * Khởi động theo thứ tự DRBD xong rồi master group
+  * Khởi động theo thứ tự DRBD xong rồi master group
 ```bash
 # sudo pcs constraint order promote drbd-fisrtcluster-clone then start \
 masterg-firstcluster symmetrical=false score=INFINITY 
 ```
 
 * **`Thực hiện trên: Node1`** Test failover cluster  
- * Kiểm tra trạng thái cluster 
+  * Kiểm tra trạng thái cluster 
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -454,7 +454,7 @@ Full List of Resources:
 ...snip...
 ```
 
- * Failover master resource sang node2 
+  * Failover master resource sang node2 
 ```bash
 # pcs resource move masterg-firstcluster
 Warning: Creating location constraint 'cli-ban-masterg-firstcluster-on-node1' with a score of -INFINITY for resource masterg-firstcluster on node1.
@@ -477,7 +477,7 @@ Full List of Resources:
 ...snip...
 ```
 
- * Xóa constraint tạo ra bởi lệnh move resource 
+  * Xóa constraint tạo ra bởi lệnh move resource 
 ```bash
 # pcs resource clear masterg-firstcluster
 Removing constraint: cli-ban-masterg-firstcluster-on-node1
