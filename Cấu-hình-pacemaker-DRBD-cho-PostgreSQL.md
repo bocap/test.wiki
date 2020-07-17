@@ -484,3 +484,7 @@ Full List of Resources:
 Removing constraint: cli-ban-masterg-firstcluster-on-node1
 ```
 
+Đến đây bạn đã có một PostgreSQL cluster tự động failover giữa các nodes nếu gặp lỗi. 
+
+# Lời kết 
+Bao gồm pacemaker có rất nhiều cấu trúc cluster có thể áp dụng cho hệ thống của bạn. Bạn nên tham khảo vào mục đích sử dụng, yêu cầu từ hệ thống và business để lựa chọn cấu hình phù hợp với hệ thống của mình. 
