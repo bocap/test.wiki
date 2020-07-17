@@ -132,7 +132,7 @@ sr0          11:0    1  7.7G  0 rom
 ```
 
 5. Tạo ổ đĩa DRBD trên LVM đã tạo
-#### **`Thực hiện trên: 2 nodes`** Tạo file drbd resource  
+* **`Thực hiện trên: 2 nodes`** Tạo file drbd resource  
 ```bash
 # vi /etc/drbd.d/pgres.res
 resource pgres {
@@ -150,7 +150,7 @@ resource pgres {
 ``` 
 > Bạn có thể thao khảo thêm ở [manual của DRBD](https://www.linbit.com/drbd-user-guide/drbd-guide-9_0-en/) dể có thêm nhiều tinh chỉnh.   
 
-#### **`Thực hiện trên: 2 nodes`** Tạo meta data cho ổ DRBD  
+* **`Thực hiện trên: 2 nodes`** Tạo meta data cho ổ DRBD  
 ```bash
 # drbdadm create-md pgres
 initializing activity log
@@ -159,7 +159,7 @@ Writing meta data...
 New drbd meta data block successfully created.
 # 
 ```
-#### **`Thực hiện trên: 2 nodes`** Khởi động DRBD  
+* **`Thực hiện trên: 2 nodes`** Khởi động DRBD  
 ```bash
 # systemctl start drbd
 # systemctl enable drbd
@@ -172,7 +172,7 @@ pgres role:Secondary
   node2 role:Secondary
     peer-disk:Inconsistent
 ```
-#### **`Thực hiện trên: Node1`** Thiết lập node 1 là primary 
+* **`Thực hiện trên: Node1`** Thiết lập node 1 là primary 
 ```bash
 [root@node1 ~]# drbdadm --force primary pgres
 [root@node1 ~]# drbdadm status pgres
@@ -183,7 +183,7 @@ pgres role:Primary
 
 [root@node1 ~]##
 ```
-#### **`Thực hiện trên: Node1`** Định dạng xfs cho ổ DRBD 
+* **`Thực hiện trên: Node1`** Định dạng xfs cho ổ DRBD 
 ```bash
 [root@node1 src]# mkfs.xfs /dev/drbd1 -L PGDATA -f
 meta-data=/dev/drbd1             isize=512    agcount=4, agsize=32765 blks
@@ -213,13 +213,13 @@ Phần này mình sẽ hướng dẫn cài đặt pacemaker với cấu trúc nh
 ++----------------------+                     +----------------------+
 ```
 
-1. **`Thực hiện trên: 2 Nodes`** thực hiện enable HighAvailability yum repo (mặc định repo này không được enable trên CentOS 8), và cài đặt pacemaker packages. 
+* **`Thực hiện trên: 2 Nodes`** thực hiện enable HighAvailability yum repo (mặc định repo này không được enable trên CentOS 8), và cài đặt pacemaker packages. 
 ```bash
 # dnf config-manager --set-enabled HighAvailability
 # yum install -y pacemaker pcs fence-agents-all psmisc > /dev/null
 ```
 
-2. **`Thực hiện trên: 2 Nodes`** Thiết lập mật khẩu cho hacluster OS user (user này được tạo ra khi cài đặt pacemaker packages). 
+* **`Thực hiện trên: 2 Nodes`** Thiết lập mật khẩu cho hacluster OS user (user này được tạo ra khi cài đặt pacemaker packages). 
 
 ```bash
 # echo "firstclt" | sudo passwd hacluster --stdin
@@ -227,7 +227,7 @@ Changing password for user hacluster.
 passwd: all authentication tokens updated successfully.
 ```
 
-3. **`Thực hiện trên: 2 Nodes`** Khởi động pcsd deamon (để có thể thực hiện các câu lệnh pcs).
+* **`Thực hiện trên: 2 Nodes`** Khởi động pcsd deamon (để có thể thực hiện các câu lệnh pcs).
 
 ```bash
 # sudo systemctl start pcsd.service
@@ -235,7 +235,7 @@ passwd: all authentication tokens updated successfully.
 Created symlink /etc/systemd/system/multi-user.target.wants/pcsd.service → /usr/lib/systemd/system/pcsd.service.
 ```
 
-4. **`Thực hiện trên: 2 Nodes`** Thực hiện chứng thực giữa các nodes cho cluster 
+* **`Thực hiện trên: 2 Nodes`** Thực hiện chứng thực giữa các nodes cho cluster 
 
 ```bash
 # sudo pcs host auth node1 node2 -u hacluster -p firstclt
@@ -243,7 +243,7 @@ node2: Authorized
 node1: Authorized
 ```
 
-5. **`Thực hiện trên: Node1`** Khở tạo cluster và khởi động 
+* **`Thực hiện trên: Node1`** Khởi tạo cluster và khởi động 
 
 ```bash
 [root@node1 ~]# sudo pcs cluster setup firstcluster node1 node2 --force --start
@@ -269,7 +269,7 @@ Starting cluster on hosts: 'node1', 'node2'...
 ```
 
 Xác nhận trạng thái cluster 
-``` bash
+```bash
 # crm_mon -Arf1
 Cluster Summary:
   * Stack: corosync
@@ -288,122 +288,69 @@ Full List of Resources:
 Migration Summary:
 ```
 
+* **`Thực hiện trên: Node1`** Thiết lập một số thông số mặc định
+```bash
+[root@node1 ~]# pcs cluster enable --all # thiết lập khởi động cluster cùng với OS
+[root@node1 ~]# pcs property set stonith-enabled=false  # không thiết lập snonith vì không có device liên quan
+[root@node1 ~]# pcs property set cluster-recheck-interval=10m # kiểm tra trạng thái mỗi 10 phút
+[root@node1 ~]# pcs property set no-quorum-policy=ignore # thiết lập thao tác khi mất quorum 
+```
 
-
-
-[root@node1 backup]#
-
-default setting configure
-sudo pcs cluster enable --all
-sudo pcs property set stonith-enabled=false  # dont have stonith device in VM
-sudo pcs property set cluster-recheck-interval=10m
-sudo pcs property set no-quorum-policy=ignore
--- sudo pcs resource defaults migration-threshold=3
--- sudo pcs resource defaults failure-timeout=5m
--- sudo pcs resource defaults resource-stickiness=INFINITY
-
-drbd configure
-sudo pcs resource create drbd-fisrtcluster ocf:linbit:drbd drbd_resource=pgres op monitor interval=15s op start timeout=60 op stop timeout=60 op promote timeout=90
-
-set master node
+* **`Thực hiện trên: Node1`** Tạo DRBD resource trên cluster 
+```bash
+# pcs resource create drbd-fisrtcluster ocf:linbit:drbd drbd_resource=pgres op monitor interval=15s op start timeout=60 op stop timeout=60 op promote timeout=90
 # pcs resource promotable drbd-fisrtcluster master-max=1 master-node-max=1 clone-max=2 clone-node-max=1 notify=true
 # pcs resource cleanup
+```
 
-# # crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:32:04 2020
-  * Last change:  Wed Jul 15 03:31:52 2020 by hacluster via crmd on node1
-  * 2 nodes configured
-  * 2 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
+Kiểm tra trạng thái cluster
+```bash
+# crm_mon -Arf1
+...snip...
 Full List of Resources:
   * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
     * Masters: [ node1 ]
     * Slaves: [ node2 ]
-
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
-
-[root@node1 backup]#
-
-create mount ( both nodes)
-# sudo mkdir /pgdata
+...snip...
+```
+* **`Thực hiện trên: Node1`** Tạo Filesystem resource trên cluster 
+```bash
+# sudo mkdir /pgdata # tạo data directory để mount filesystem
 # sudo pcs resource create pgFS-firstcluster ocf:heartbeat:Filesystem device="/dev/drbd1" directory=/pgdata fstype=xfs options=defaults,noatime,nodiratime,attr2 op start timeout=60 op stop timeout=60 --group masterg-firstcluster
-
-
+```
+Kiểm tra trạng thái cluster
+```bash
 # crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:39:50 2020
-  * Last change:  Wed Jul 15 03:39:39 2020 by root via cibadmin on node2
-  * 2 nodes configured
-  * 3 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
+...snip...
 Full List of Resources:
   * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
     * Masters: [ node1 ]
     * Slaves: [ node2 ]
   * Resource Group: masterg-firstcluster:
     * pgFS-firstcluster (ocf::heartbeat:Filesystem):    Started node1
+...snip...
+```
 
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
+* **`Thực hiện trên: Node1`** Khởi tạo postgres DB cluster trên filesystem vừa tạo 
+```bash
 [root@node1 ~]# chown postgres /pgdata/ -R
 [root@node1 ~]# df -h /pgdata
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/drbd1      507M   30M  478M   6% /pgdata
-[root@node1 ~]#
-
-
-initdb (master node)
+[root@node1 ~]# su - postgres
 $ /usr/local/pgsql/pg13/bin/initdb -E utf8 --no-locale -D /pgdata/pg13data
+```
 
-postgres resource
-sudo pcs resource create pgsql-firstcluster ocf:heartbeat:pgsql pgctl=/usr/local/pgsql/pg13/bin/pg_ctl psql=/usr/local/pgsql/pg13/bin/psql pgdata=/pgdata/pg13data pgport=5432 stop_escalate=1 op start timeout=60s interval=0s on-fail=restart op monitor timeout=60s interval=7s on-fail=restart op monitor timeout=60s interval=2s on-fail=restart role=Master op promote timeout=60s interval=0s on-fail=restart op demote timeout=60s interval=0s on-fail=stop op stop timeout=60s interval=0s on-fail=block op notify timeout=60s interval=0s --group masterg-firstcluster
+* **`Thực hiện trên: Node1`** Tạo pgsql resource cho postgres 
+```bash
+# sudo pcs resource create pgsql-firstcluster ocf:heartbeat:pgsql pgctl=/usr/local/pgsql/pg13/bin/pg_ctl psql=/usr/local/pgsql/pg13/bin/psql pgdata=/pgdata/pg13data pgport=5432 stop_escalate=1 op start timeout=60s interval=0s on-fail=restart op monitor timeout=60s interval=7s on-fail=restart op monitor timeout=60s interval=2s on-fail=restart role=Master op promote timeout=60s interval=0s on-fail=restart op demote timeout=60s interval=0s on-fail=stop op stop timeout=60s interval=0s on-fail=block op notify timeout=60s interval=0s --group masterg-firstcluster
+# pcs resource meta pgsql-firstcluster migration-threshold=1 # failover postgres resource nếu phát hiện số lượng lỗi là một lần
+```
 
+Kiểm tra trạng thái cluster
+```bash
 # crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:47:40 2020
-  * Last change:  Wed Jul 15 03:47:38 2020 by root via cibadmin on node2
-  * 2 nodes configured
-  * 4 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
+...snip...
 Full List of Resources:
   * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
     * Masters: [ node1 ]
@@ -411,18 +358,7 @@ Full List of Resources:
   * Resource Group: masterg-firstcluster:
     * pgFS-firstcluster (ocf::heartbeat:Filesystem):    Started node1
     * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node1
-
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
-
+...snip...
 # ps -ef | grep postgres: | grep -v grep
 postgres   11226   11217  0 03:47 ?        00:00:00 postgres: checkpointer
 postgres   11227   11217  0 03:47 ?        00:00:00 postgres: background writer
@@ -430,28 +366,18 @@ postgres   11228   11217  0 03:47 ?        00:00:00 postgres: walwriter
 postgres   11229   11217  0 03:47 ?        00:00:00 postgres: autovacuum launcher
 postgres   11230   11217  0 03:47 ?        00:00:00 postgres: stats collector
 postgres   11231   11217  0 03:47 ?        00:00:00 postgres: logical replication launcher
-[root@node1 ~]#
+#
+```
 
+* **`Thực hiện trên: Node1`** Tạo VIP cho cluster 
+```bash
+# sudo pcs resource create vip-firstcluster ocf:heartbeat:IPaddr2 ip=172.17.28.111 nic=ens33 cidr_netmask=28 op start timeout=60s interval=0s on-fail=restart op monitor timeout=120s interval=20s on-fail=restart op stop timeout=60s interval=0s on-fail=block --group masterg-firstcluster
+```
 
-failover when failed one time
-sudo pcs resource meta pgsql-firstcluster migration-threshold=1
-
-sudo pcs resource create vip-firstcluster ocf:heartbeat:IPaddr2 ip=172.17.28.111 nic=ens33 cidr_netmask=28 op start timeout=60s interval=0s on-fail=restart op monitor timeout=120s interval=20s on-fail=restart op stop timeout=60s interval=0s on-fail=block --group masterg-firstcluster
-
+Kiểm tra trạng thái cluster
+```bash
 # crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:54:02 2020
-  * Last change:  Wed Jul 15 03:53:54 2020 by root via cibadmin on node2
-  * 2 nodes configured
-  * 5 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
+...snip...
 Full List of Resources:
   * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
     * Masters: [ node1 ]
@@ -460,47 +386,25 @@ Full List of Resources:
     * pgFS-firstcluster (ocf::heartbeat:Filesystem):    Started node1
     * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node1
     * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node1
-
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
-
-[root@node1 ~]# ip a | grep -w inet
+...snip...
+# ip a | grep -w inet
     inet 127.0.0.1/8 scope host lo
     inet 172.17.28.69/28 brd 172.17.28.79 scope global noprefixroute ens33
     inet 172.17.28.111/28 scope global ens33
     inet 192.168.91.131/24 brd 192.168.91.255 scope global dynamic noprefixroute ens37
-[root@node1 ~]#
+#
+```
+* **`Thực hiện trên: Node1`** Tạo constraint cho cluster 
+```bash
+# sudo pcs constraint colocation add started masterg-firstcluster with Master drbd-fisrtcluster-clone INFINITY # khởi động group master với DRBD trên cùng một Node
+# 
+# sudo pcs constraint order promote drbd-fisrtcluster-clone then start masterg-firstcluster symmetrical=false score=INFINITY # khởi động DRBD xong rồi khởi động group master  
+```
 
-
-start group master-group with drbd
-sudo pcs constraint colocation add started masterg-firstcluster with Master drbd-fisrtcluster-clone INFINITY
-
-start drbd then start master-group
-sudo pcs constraint order promote drbd-fisrtcluster-clone then start masterg-firstcluster symmetrical=false score=INFINITY
-
-test
-[root@node1 ~]# crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:56:11 2020
-  * Last change:  Wed Jul 15 03:56:08 2020 by root via cibadmin on node2
-  * 2 nodes configured
-  * 5 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
+* **`Thực hiện trên: Node1`** Test failover cluster  
+```bash
+# crm_mon -Arf1
+...snip...
 Full List of Resources:
   * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
     * Masters: [ node1 ]
@@ -509,72 +413,14 @@ Full List of Resources:
     * pgFS-firstcluster (ocf::heartbeat:Filesystem):    Started node1
     * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node1
     * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node1
-
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
-
-[root@node1 ~]#
-[root@node1 ~]#
-[root@node1 ~]# crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:57:00 2020
-  * Last change:  Wed Jul 15 03:56:52 2020 by root via cibadmin on node2
-  * 2 nodes configured
-  * 5 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
-Full List of Resources:
-  * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
-    * Masters: [ node1 ]
-    * Slaves: [ node2 ]
-  * Resource Group: masterg-firstcluster:
-    * pgFS-firstcluster (ocf::heartbeat:Filesystem):    Started node1
-    * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node1
-    * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node1
-
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
-
-[root@node1 ~]# pcs resource move masterg-firstcluster
+...snip...
+#
+# pcs resource move masterg-firstcluster
 Warning: Creating location constraint 'cli-ban-masterg-firstcluster-on-node1' with a score of -INFINITY for resource masterg-firstcluster on node1.
         This will prevent masterg-firstcluster from running on node1 until the constraint is removed
         This will be the case even if node1 is the last node in the cluster
-[root@node1 ~]# crm_mon -Arf1
-Cluster Summary:
-  * Stack: corosync
-  * Current DC: node1 (version 2.0.3-5.el8_2.1-4b1f869f0f) - partition with quorum
-  * Last updated: Wed Jul 15 03:57:37 2020
-  * Last change:  Wed Jul 15 03:57:24 2020 by root via crm_resource on node1
-  * 2 nodes configured
-  * 5 resource instances configured
-
-
-Node List:
-  * Online: [ node1 node2 ]
-
-
+# crm_mon -Arf1
+...snip...
 Full List of Resources:
   * Clone Set: drbd-fisrtcluster-clone [drbd-fisrtcluster] (promotable):
     * Masters: [ node2 ]
@@ -583,32 +429,8 @@ Full List of Resources:
     * pgFS-firstcluster (ocf::heartbeat:Filesystem):    Started node2
     * pgsql-firstcluster        (ocf::heartbeat:pgsql): Started node2
     * vip-firstcluster  (ocf::heartbeat:IPaddr2):       Started node2
+...snip...
 
-
-Node Attributes:
-  * Node: node1:
-    * master-drbd-fisrtcluster          : 10000     
-  * Node: node2:
-    * master-drbd-fisrtcluster          : 10000     
-
-
-Migration Summary:
-
-
-[root@node1 ~]#
-[root@node2 ~]# ps -ef | grep postgres:
-postgres   11605   11582  0 03:57 ?        00:00:00 postgres: checkpointer
-postgres   11606   11582  0 03:57 ?        00:00:00 postgres: background writer
-postgres   11607   11582  0 03:57 ?        00:00:00 postgres: walwriter
-postgres   11608   11582  0 03:57 ?        00:00:00 postgres: autovacuum launcher
-postgres   11609   11582  0 03:57 ?        00:00:00 postgres: stats collector
-postgres   11610   11582  0 03:57 ?        00:00:00 postgres: logical replication launcher
-root       11953    1775  0 03:57 pts/0    00:00:00 grep --color=auto postgres:
-[root@node2 ~]#
-
-remove constraint
-[root@node1 ~]# pcs resource clear masterg-firstcluster
+# pcs resource clear masterg-firstcluster
 Removing constraint: cli-ban-masterg-firstcluster-on-node1
-[root@node1 ~]#
-
-
+```
