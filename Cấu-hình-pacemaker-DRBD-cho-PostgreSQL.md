@@ -1,5 +1,5 @@
 HA (high availability) là một cấu trúc hệ thống không thể thiếu trong vận hành một database system.
-Bài viết này sẽ giới thiệu một cấu trúc sử dụng pacemaker và DRDB để cấu trúc một PostgreSQL database cluster.
+Bài viết này sẽ giới thiệu cách cấu hình một PostgreSQL cluster sử dụng pacemaker và DRDB.
 
 # Pacemaker
 Pacemaker là một phần mềm mã nguồn mở dùng để quản lý HA cluster được sử dụng rất phổ biến trong các hệ thống hạ tầng IT. 
