@@ -49,7 +49,7 @@ Bên dưới mình trình bày một hướng dẫn cụ thể cấu hình một
 
 ### Cấu hình LVM và DRBD 
 1. **`Thực hiện trên: 2 nodes`** Download drbd packages  
-Download DRBD [packages] (http://ftp.kddilabs.jp/Linux/RPMS/elrepo/elrepo/el8/x86_64/RPMS/)
+Download DRBD packages [từ đây](http://ftp.kddilabs.jp/Linux/RPMS/elrepo/elrepo/el8/x86_64/RPMS/)
 ```diff
 + drbd90-utils-9.13.1-1.el8.elrepo.x86_64.rpm
 + drbd90-utils-sysvinit-9.13.1-1.el8.elrepo.x86_64.rpm
