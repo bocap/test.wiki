@@ -232,6 +232,7 @@ Các giá trị thiết lập cho pacemaker resources.
 | 1 | ocf:linbit:drbd | drbd_resource=pgres | Sử dụng pgres resource vừa tạo |
 | 2 | ocf:heartbeat:Filesystem | device="/dev/drbd1" directory=/pgdata fstype=xfs | Mount ổ DRBD vào thư mục dữ liệu |
 
+#### Các bước thực hiện với pacemaker 
 
 * **`Thực hiện trên: 2 Nodes`** thực hiện enable HighAvailability yum repo (mặc định repo này không được enable trên CentOS 8), và cài đặt pacemaker packages. 
 ```bash
