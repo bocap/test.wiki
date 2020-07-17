@@ -281,7 +281,7 @@ Starting cluster on hosts: 'node1', 'node2'...
 [root@node1 ~]#
 ```
 
-Xác nhận trạng thái cluster 
+ * Xác nhận trạng thái cluster 
 ```bash
 # crm_mon -Arf1
 Cluster Summary:
@@ -331,7 +331,8 @@ Full List of Resources:
 # sudo mkdir /pgdata # tạo data directory để mount filesystem
 # sudo pcs resource create pgFS-firstcluster ocf:heartbeat:Filesystem device="/dev/drbd1" directory=/pgdata fstype=xfs options=defaults,noatime,nodiratime,attr2 op start timeout=60 op stop timeout=60 --group masterg-firstcluster
 ```
-Kiểm tra trạng thái cluster
+
+ * Kiểm tra trạng thái cluster
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -360,7 +361,7 @@ $ /usr/local/pgsql/pg13/bin/initdb -E utf8 --no-locale -D /pgdata/pg13data
 # pcs resource meta pgsql-firstcluster migration-threshold=1 # failover postgres resource nếu phát hiện số lượng lỗi là một lần
 ```
 
-Kiểm tra trạng thái cluster
+ * Kiểm tra trạng thái cluster
 ```bash
 # crm_mon -Arf1
 ...snip...
@@ -387,7 +388,7 @@ postgres   11231   11217  0 03:47 ?        00:00:00 postgres: logical replicatio
 # sudo pcs resource create vip-firstcluster ocf:heartbeat:IPaddr2 ip=172.17.28.111 nic=ens33 cidr_netmask=28 op start timeout=60s interval=0s on-fail=restart op monitor timeout=120s interval=20s on-fail=restart op stop timeout=60s interval=0s on-fail=block --group masterg-firstcluster
 ```
 
-Kiểm tra trạng thái cluster
+ * Kiểm tra trạng thái cluster
 ```bash
 # crm_mon -Arf1
 ...snip...
